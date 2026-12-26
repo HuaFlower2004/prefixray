@@ -1,6 +1,63 @@
 * {
   box-sizing: border-box;
 }
+@media (max-width: 430px) {
+  header nav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    height: auto !important;
+    padding: 10px 0;
+  }
+  header nav .spacer {
+    display: none;
+  }
+  header nav .brand {
+    flex-basis: 100%;
+    margin-bottom: 3px;
+  }
+  #labMetrics {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #labMetrics div {
+    overflow-wrap: anywhere;
+  }
+  #lab .labTools {
+    flex-wrap: wrap;
+  }
+  #lab .labTools button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #lab #traceChart button {
+    grid-template-columns: 34px minmax(8px, 1fr) 56px 67px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  main .legend {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .fix .flex,
+  .summary,
+  .diff .flex {
+    flex-wrap: wrap;
+  }
+  .fix .flex button {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .snippet code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  main footer {
+    flex-wrap: wrap;
+  }
+  main .heading select {
+    width: 100%;
+  }
+}
 #lab {
   width: min(1100px, 95vw);
   max-height: 94vh;
