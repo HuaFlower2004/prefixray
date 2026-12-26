@@ -1,0 +1,62 @@
+# PrefixRay
+
+**提示词前缀到底从哪儿开始变了？** 一次比较 2–200 个 LLM 请求体，定位第一个变化的字段，在本机模拟调整顺序后的效果。
+
+**[中文演示](https://huaflower2004.github.io/prefixray/?lang=zh)** · [下载](https://github.com/HuaFlower2004/prefixray/releases/latest) · [English](README.md) · [示例 JSONL](examples/timestamp.jsonl) · [网页截图](docs/inspector.png)
+
+![演示移动时间戳并固定工具顺序](docs/tour.gif)
+
+[内置样例](examples/timestamp.jsonl)的系统消息开头带了时间戳。三次请求最长投影为 807 字节，共享前缀只有 **96 字节**。把时间戳移到同一段末尾，共享部分增长到 **737 字节**。这些数字衡量本地 JSON 投影。真实缓存命中、Token 用量和费用请查看服务商记录。
+
+## 快速试用
+
+**网页**　用 GitHub 文件页的 Download raw file 下载 [index.html](docs/index.html)，双击打开并切换中文。点击“预览调整”查看变化，也可以切换到工具顺序样例。“输入请求”支持 JSON 数组、JSONL 或多个本地 JSON 文件。
+
+**命令行**　在本项目根目录用 Node.js 20 或更高版本运行，无需安装依赖或调用模型。
+
+```sh
+node cli.js --demo
+node cli.js examples/tools.jsonl --json
+node cli.js examples/continuation.jsonl --min-share 80
+```
+
+运行 `npm install -g .` 安装本地命令后，可在自己的项目使用。
+
+```sh
+prefixray a.json b.json
+prefixray --text before.txt after.txt
+prefixray requests.jsonl --json --min-bytes 512
+prefixray requests.jsonl --emit-candidate > proposed.json
+```
+
+| 输入或参数 | 功能 |
+| --- | --- |
+| `FILE ...` 或 `-` | 接受单个请求体、请求数组、JSONL。标准输入最多使用一次。总大小限 8 MB。 |
+| `--text` | 每个纯文本文件作为单独请求的 `input` 字段。 |
+| `--json` | 仅输出指标及已隐藏自定义键名的路径，省略提示词内容。 |
+| `--min-share 0..100`、`--min-bytes N` | 对原始输入设置百分比、共享字节数或双重阈值。 |
+| `--emit-candidate` | 如果能增加共享前缀，输出完整候选请求体，可能包含隐私内容。 |
+
+通过检查返回 `0`，输入不合法或要求输出的候选不存在时返回 `1`，未达阈值返回 `2`。在 CI 中建议用固定的脱敏样本。多轮对话自然增长也会改变百分比的分母。
+
+## 计算方法
+
+1. 按以下顺序保留存在的顶层字段，忽略其余顶层属性。
+
+   ```text
+   model → tools → tool_choice → response_format → text → reasoning → thinking
+   → instructions → system → messages → input → prompt
+   ```
+
+2. 用 `JSON.stringify` 生成紧凑 JSON，数组及嵌套对象沿用 JavaScript 的顺序。从开头比较所有请求，止于最后一个完整相同的 Unicode 码点。
+3. 计算 UTF-8 字节数，包含 JSON 语法字符。除以最长投影的字节数得到百分比。首次差异用 JSON 指针标明。报告中自定义键名替换为 `*`。
+
+自动尝试的操作包括把同一文本字段中变化的行移到末尾、为相同工具集合固定顺序、对等价对象统一键顺序。仅在行数相同的文本间尝试移动。工具保持角色和对话轮次的顺序。**调整顺序可能改变模型输出**，采用前请检查语义并做评测。
+
+工具支持常见 Chat Completions、Responses、Messages 请求结构。服务端历史、模板、缓存断点、有效期、最短 Token 数和路由都可能影响实际结果。模型不同或路由键变化时请单独核查。详见 [OpenAI 文档](https://developers.openai.com/api/docs/guides/prompt-caching) 和 [Claude 文档](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)。
+
+## 隐私与开发
+
+网页在本机内存中处理请求。JSON 按钮导出指标报告。“查看改动”和“保存完整 JSON”会暴露完整输入，包括未参与比较的字段。只提供请求体，分享文件或截图前请移除敏感信息。
+
+库接口 `analyze` 可能返回完整候选请求，记录日志时使用 `report(analyze(requests))`。运行 `npm test` 执行测试，修改 `src/` 后运行 `npm run build` 生成独立网页和样例。[贡献说明](CONTRIBUTING.md) · [MIT 许可证](LICENSE)

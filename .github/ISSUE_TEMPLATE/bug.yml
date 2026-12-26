@@ -1,0 +1,23 @@
+name: Bug report
+description: Describe a reproducible problem with PrefixRay
+body:
+  - type: markdown
+    attributes:
+      value: Use invented examples. Remove credentials, private data and identifying paths.
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal example
+      description: Two invented request bodies with the same shape, the expected byte count and the first field that differs.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Steps, expected result and actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, version and browser or Node.js version

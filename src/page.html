@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PrefixRay · Local prompt inspector</title>
+    <style>
+      /* css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 40 38" class="mark" aria-hidden="true">
+            <path d="M1 30 13 6h7L8 30zM12 30 24 6h7L19 30zM23 30l8-16h7l-8 16z" />
+          </svg>
+          PrefixRay
+        </div>
+        <span class="bar"></span>
+        <span class="privacy">
+          <span class="dot"></span>
+          <span data-zh="离线运行">Offline</span>
+        </span>
+        <div class="spacer"></div>
+        <button id="about" class="plain" data-zh="计算方法">Method</button>
+        <button id="lang" class="plain">中文</button>
+        <button id="open" class="blue">
+          <svg viewBox="0 0 18 18"><path d="M9 2v14M2 9h14" /></svg>
+          <span data-zh="输入请求">Add requests</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <h1 data-zh="提示词前缀分析">Prefix inspector</h1>
+        <div class="tools">
+          <select id="example" aria-label="Load sample">
+            <option value="timestamp" data-zh="示例 · 时间戳变化">Demo · Timestamp drift</option>
+            <option value="tools" data-zh="示例 · 工具顺序">Demo · Tool order</option>
+            <option value="continuation" data-zh="示例 · 追加对话">Demo · Follow-up turn</option>
+            <option value="custom" disabled data-zh="自定义输入">Custom input</option>
+          </select>
+          <button id="report">
+            <svg viewBox="0 0 18 18"><path d="M9 2v10m-4-4 4 4 4-4M2 12v4h14v-4" /></svg>
+            JSON
+          </button>
+        </div>
+      </div>
+      <section class="map">
+        <div class="flex summary">
+          <div>
+            <div class="cap" data-zh="共享前缀">SHARED PREFIX</div>
+            <div class="metric">
+              <strong id="percent"></strong>
+              <span id="bytes"></span>
+            </div>
+          </div>
+          <div class="switch">
+            <button id="orig" data-zh="原始">Original</button>
+            <button id="new" data-zh="模拟调整">What if?</button>
+          </div>
+        </div>
+        <div id="chart"></div>
+        <div class="legend">
+          <span>
+            <i class="s"></i>
+            <span data-zh="共享字节">Shared bytes</span>
+          </span>
+          <span>
+            <i class="d"></i>
+            <span data-zh="首次差异">First change</span>
+          </span>
+          <span>
+            <i></i>
+            <span data-zh="其余部分">Remaining</span>
+          </span>
+          <span id="count"></span>
+        </div>
+      </section>
+      <div class="grid">
+        <section class="diff">
+          <div class="flex">
+            <h2 data-zh="首个差异">First change</h2>
+            <button id="hide" class="plain"><span data-zh="隐藏内容">Hide values</span></button>
+          </div>
+          <div id="path" dir="ltr"></div>
+          <div id="fragments"></div>
+          <div id="detail"></div>
+        </section>
+        <section class="fix">
+          <div class="cap">
+            <svg viewBox="0 0 18 18"><path d="m2 13 5-5 3 3 6-7m-5 0h5v5" /></svg>
+            <span data-zh="调整模拟">WHAT IF</span>
+          </div>
+          <h2 id="action"></h2>
+          <div id="gain"></div>
+          <p id="explain"></p>
+          <div class="flex">
+            <button id="try"></button>
+            <button class="plain" id="view" data-zh="查看改动">Inspect edit</button>
+          </div>
+        </section>
+      </div>
+      <div id="warnings" role="status"></div>
+      <footer>
+        <span data-zh="按投影 JSON 的 UTF-8 字节计算，实际缓存命中请查看服务商用量。">
+          Measured on projected JSON in UTF-8 bytes. Check provider usage for real cache hits.
+        </span>
+        <button id="review" data-zh="查看输入" class="plain">View input</button>
+      </footer>
+    </main>
+    <dialog id="editor">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="比较 2–200 个请求">Compare 2–200 requests</h2>
+      <p data-zh="粘贴 JSON 数组、JSONL，或选择多个文件。仅需请求体，请去除请求头。">
+        Paste a JSON array or JSONL, or choose multiple files. Use request bodies without headers.
+      </p>
+      <textarea
+        id="data"
+        spellcheck="false"
+        aria-label="Request bodies"
+        placeholder='[{"input":"Hello"},{"input":"Hello there"}]'
+      ></textarea>
+      <div id="error" role="alert"></div>
+      <div class="tools">
+        <button id="upload" data-zh="选择文件">Choose files</button>
+        <input type="file" id="files" multiple hidden />
+        <button id="empty" data-zh="清空">Clear</button>
+        <div class="spacer"></div>
+        <button id="analyze" class="blue" data-zh="比较">Compare</button>
+      </div>
+    </dialog>
+    <dialog id="method">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="如何计算">How it works</h2>
+      <p
+        data-zh="对每次请求，仅保留下列顶层字段并按此顺序投影。其他顶层字段不参与比较，嵌套对象沿用 JavaScript 键顺序。"
+      >
+        Keep the following top-level keys in this order. Omit all other top-level keys. Nested
+        objects retain JavaScript key order.
+      </p>
+      <pre id="keys"></pre>
+      <p
+        data-zh="转成紧凑 JSON，比较所有请求开头相同的完整 Unicode 字符。按 UTF-8 字节计数，除以最长请求投影的字节数。"
+      >
+        Serialize as compact JSON. Count UTF-8 bytes of complete Unicode characters shared from the
+        start of every request. Divide by the longest projection in bytes.
+      </p>
+      <p
+        data-zh="这是本地诊断模型。实际分词、模板、路由、缓存有效期和最短长度取决于服务商。改变顺序可能改变模型行为，应用前请评测。"
+      >
+        This is a local diagnostic model. Tokenization, templates, routing, expiry and minimum
+        lengths vary. Order can affect model behavior. Evaluate edits before deployment.
+      </p>
+      <p data-zh="JSON 报告仅含原始分析的指标、脱敏路径和模拟增量。自定义字段名会显示为 *。">
+        JSON reports contain original metrics, masked paths and possible gains. Custom keys are
+        replaced by *.
+      </p>
+      <pre>
+node cli.js requests.jsonl --json
+node cli.js requests.jsonl --min-share 75</pre
+      >
+    </dialog>
+    <dialog id="inspect">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="检查调整后的请求">Proposed request bodies</h2>
+      <p data-zh="包含完整输入。请检查语义，调整顺序可能改变模型行为。">
+        Includes full inputs. Check semantics before applying. Reordering can affect model behavior.
+      </p>
+      <textarea id="candidate" readonly aria-label="Proposed request bodies"></textarea>
+      <div class="tools">
+        <button id="save" data-zh="保存完整 JSON">Save full JSON</button>
+        <button id="edit" class="blue" data-zh="继续编辑">Edit proposal</button>
+      </div>
+    </dialog>
+    <script type="module">
+      /* js */
+    </script>
+  </body>
+</html>

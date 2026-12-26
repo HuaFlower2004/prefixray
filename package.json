@@ -1,0 +1,42 @@
+{
+  "name": "prefixray",
+  "version": "0.1.0",
+  "description": "See where LLM requests diverge and try prefix changes locally, in a browser or CI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HuaFlower2004/prefixray.git"
+  },
+  "homepage": "https://huaflower2004.github.io/prefixray/",
+  "bugs": "https://github.com/HuaFlower2004/prefixray/issues",
+  "type": "module",
+  "keywords": [
+    "llm",
+    "prompt-caching",
+    "openai",
+    "anthropic",
+    "prompt-engineering"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "prefixray": "./cli.js"
+  },
+  "exports": "./src/core.js",
+  "files": [
+    "cli.js",
+    "src",
+    "docs",
+    "examples",
+    "scripts",
+    "test",
+    "CONTRIBUTING.md",
+    "README.zh-CN.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test",
+    "demo": "node cli.js --demo"
+  }
+}

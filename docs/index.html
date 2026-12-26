@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PrefixRay · Local prompt inspector</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #f5f6f8;
+  --ink: #151926;
+  --gray: #60687a;
+  --line: #dfe2e8;
+  --blue: #334eee;
+  --soft: #eef0ff;
+  --orange: #f26a3f;
+  --mono: Consolas, Menlo, monospace;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    14px/1.5 'Segoe UI',
+    system-ui,
+    sans-serif;
+  margin: 0;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+nav,
+main {
+  width: min(1100px, 92%);
+  margin: auto;
+}
+nav,
+.brand,
+.flex,
+.tools,
+.switch,
+.heading,
+.privacy,
+.cap,
+.legend,
+.legend > span,
+button,
+.metric,
+.row,
+.snippet,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 73px;
+  gap: 14px;
+}
+.brand {
+  font-weight: 750;
+  font-size: 24px;
+  letter-spacing: -1.2px;
+  gap: 8px;
+}
+svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.mark {
+  width: 37px;
+  height: 37px;
+  fill: var(--blue);
+  stroke: none;
+}
+.bar {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  margin: 0 6px;
+}
+.privacy {
+  color: var(--gray);
+  font-size: 13px;
+  gap: 7px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22a77a;
+}
+.spacer {
+  flex: 1;
+}
+button,
+select {
+  background: white;
+  border: 1px solid #d9dde5;
+  font:
+    600 13px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: inherit;
+  padding: 10px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+button:hover,
+select:hover {
+  background-color: #f0f2f9;
+}
+select {
+  font-weight: 500;
+  padding: 9px 10px;
+  min-width: 0;
+}
+button.plain {
+  border: none;
+  background: transparent;
+  color: var(--gray);
+  padding: 8px;
+}
+button.plain:hover {
+  color: var(--blue);
+}
+button.blue {
+  color: white;
+  background: var(--blue);
+  border-color: transparent;
+}
+button.blue:hover {
+  background: #233ac7;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #93a8ff;
+  outline-offset: 3px;
+}
+.heading,
+.flex,
+footer {
+  justify-content: space-between;
+}
+.heading {
+  margin: 32px 0 21px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 650;
+  letter-spacing: -1.4px;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+  font-weight: 640;
+}
+section {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  padding: 25px 29px;
+  min-width: 0;
+  box-shadow: 0 2px 4px #11193604;
+}
+.map {
+  padding: 27px 33px;
+}
+.cap {
+  color: var(--gray);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+.metric {
+  gap: 21px;
+  align-items: baseline;
+}
+#percent {
+  font-size: 56px;
+  line-height: 1.25;
+  letter-spacing: -3px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+#bytes,
+#count {
+  color: var(--gray);
+  font: 14px var(--mono);
+}
+.switch {
+  padding: 4px;
+  gap: 2px;
+  background: #f0f1f6;
+  border-radius: 10px;
+}
+.switch button {
+  background: none;
+  color: #687082;
+  border: 0;
+  padding: 8px 18px;
+}
+.switch button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 1px 4px #1018361c;
+}
+#chart {
+  margin: 24px 0 19px;
+  max-height: 236px;
+  overflow: auto;
+  padding: 5px 2px;
+  scrollbar-width: thin;
+}
+.row {
+  height: 35px;
+  gap: 20px;
+  font: 13px var(--mono);
+  color: var(--gray);
+}
+.row span:first-child {
+  min-width: 28px;
+}
+.row span:last-child {
+  min-width: 60px;
+  text-align: right;
+}
+.track {
+  height: 23px;
+  flex: 1;
+  position: relative;
+}
+.track i,
+.track u {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  background: repeating-linear-gradient(90deg, #e1e5ee 0 5px, transparent 5px 8px);
+  transition: width 0.4s ease;
+}
+.track u {
+  background: repeating-linear-gradient(90deg, var(--blue) 0 5px, transparent 5px 8px);
+}
+.track b {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 3px;
+  background: var(--orange);
+  transition: left 0.4s ease;
+}
+.legend {
+  gap: 23px;
+  color: var(--gray);
+  font-size: 12px;
+}
+.legend > span {
+  gap: 7px;
+}
+.legend i {
+  background: #e1e5ee;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.legend i.s {
+  background: var(--blue);
+}
+.legend i.d {
+  background: var(--orange);
+  width: 4px;
+  height: 13px;
+}
+#count {
+  margin-left: auto;
+  font-size: 12px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.23fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+.diff {
+  padding-top: 20px;
+}
+.diff h2:before {
+  display: inline-block;
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orange);
+  margin-right: 10px;
+  vertical-align: 2px;
+}
+#hide {
+  font-size: 12px;
+}
+#path {
+  font: 600 16px/1.4 var(--mono);
+  overflow-wrap: anywhere;
+  margin: 10px 0 16px;
+  color: var(--blue);
+  unicode-bidi: isolate;
+}
+#fragments {
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #f5f6fa;
+}
+.snippet {
+  gap: 15px;
+  font: 14px/1.65 var(--mono);
+  margin: 4px 0;
+}
+.snippet > span {
+  color: #788196;
+  min-width: 25px;
+}
+.snippet code {
+  font: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+mark {
+  background: #ffdfd0;
+  color: #8c3319;
+  padding: 2px 1px;
+  border-radius: 3px;
+}
+#detail {
+  font-size: 13px;
+  color: var(--gray);
+  margin-top: 16px;
+}
+.fix {
+  color: white;
+  background: #191f35;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.fix:before {
+  content: '';
+  position: absolute;
+  width: 175px;
+  height: 140px;
+  top: -32px;
+  right: -12px;
+  transform: skew(-22deg);
+  background: repeating-linear-gradient(90deg, #8393ff38 0 4px, transparent 4px 12px);
+  mask-image: linear-gradient(0deg, transparent, #000);
+  pointer-events: none;
+}
+.fix .cap {
+  color: #acb7ff;
+  gap: 7px;
+}
+.fix h2 {
+  margin: 12px 0 6px;
+  position: relative;
+  font-size: 20px;
+}
+#gain {
+  font: 600 26px var(--mono);
+  letter-spacing: -1px;
+  color: #afbcff;
+}
+.fix p {
+  color: #c5cadb;
+  margin: 9px 0 20px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.fix .flex {
+  justify-content: flex-start;
+  margin-top: auto;
+  gap: 14px;
+}
+.fix .plain {
+  color: #d9def6;
+}
+.fix .plain:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+#try {
+  color: #212b50;
+}
+#warnings {
+  color: #83440c;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+footer {
+  color: var(--gray);
+  font-size: 12px;
+  margin: 10px 0 25px;
+}
+footer button {
+  font-size: 12px;
+}
+dialog {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  width: min(720px, 95%);
+  padding: 26px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #0a10366b;
+}
+dialog form {
+  float: right;
+}
+dialog form button {
+  padding: 4px 10px;
+  font-size: 18px;
+}
+dialog p {
+  margin: 14px 0;
+  color: var(--gray);
+}
+pre,
+textarea {
+  font: 14px/1.6 var(--mono);
+  border: 1px solid var(--line);
+  padding: 15px;
+  background: #f7f8fb;
+  border-radius: 9px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+textarea {
+  width: 100%;
+  height: 45vh;
+  resize: vertical;
+  color: #1d2846;
+}
+#error {
+  color: #bf3027;
+}
+dialog .tools {
+  margin-top: 18px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .track * {
+    transition: none !important;
+  }
+}
+@media (max-width: 790px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    gap: 6px;
+  }
+  .privacy,
+  .bar {
+    display: none;
+  }
+  section,
+  .map {
+    padding: 19px;
+  }
+  .metric {
+    gap: 12px;
+  }
+  #percent {
+    font-size: 44px;
+  }
+  .heading {
+    margin: 24px 0 18px;
+  }
+  .row {
+    gap: 8px;
+  }
+  #count {
+    display: none;
+  }
+}
+@media (max-width: 590px) {
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .mark {
+    width: 27px;
+  }
+  nav {
+    height: 62px;
+  }
+  .brand,
+  nav {
+    gap: 4px;
+  }
+  button,
+  select {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .plain {
+    font-size: 12px;
+  }
+  #open svg {
+    display: none;
+  }
+  .heading select {
+    flex: 1;
+  }
+  .switch button {
+    padding: 7px 9px;
+  }
+  .metric {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #bytes,
+  .legend {
+    font-size: 11px;
+  }
+  .legend {
+    gap: 12px;
+  }
+  .legend > span {
+    gap: 4px;
+  }
+  #chart {
+    margin: 14px 0;
+  }
+  .row span:last-child {
+    min-width: 42px;
+  }
+  .row {
+    font-size: 11px;
+  }
+  #percent {
+    font-size: 38px;
+    letter-spacing: -1px;
+  }
+  h1 {
+    font-size: 27px;
+  }
+  .snippet {
+    font-size: 12px;
+    gap: 6px;
+  }
+  #fragments {
+    padding: 10px;
+  }
+  .grid {
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .fix h2 {
+    font-size: 18px;
+  }
+  dialog {
+    padding: 16px;
+  }
+  .fix .flex {
+    gap: 4px;
+  }
+}
+@media (max-width: 370px) {
+  #about {
+    display: none;
+  }
+  #bytes {
+    font-size: 10px;
+  }
+  .legend {
+    gap: 8px;
+  }
+  .summary {
+    flex-wrap: wrap;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 40 38" class="mark" aria-hidden="true">
+            <path d="M1 30 13 6h7L8 30zM12 30 24 6h7L19 30zM23 30l8-16h7l-8 16z" />
+          </svg>
+          PrefixRay
+        </div>
+        <span class="bar"></span>
+        <span class="privacy">
+          <span class="dot"></span>
+          <span data-zh="离线运行">Offline</span>
+        </span>
+        <div class="spacer"></div>
+        <button id="about" class="plain" data-zh="计算方法">Method</button>
+        <button id="lang" class="plain">中文</button>
+        <button id="open" class="blue">
+          <svg viewBox="0 0 18 18"><path d="M9 2v14M2 9h14" /></svg>
+          <span data-zh="输入请求">Add requests</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <h1 data-zh="提示词前缀分析">Prefix inspector</h1>
+        <div class="tools">
+          <select id="example" aria-label="Load sample">
+            <option value="timestamp" data-zh="示例 · 时间戳变化">Demo · Timestamp drift</option>
+            <option value="tools" data-zh="示例 · 工具顺序">Demo · Tool order</option>
+            <option value="continuation" data-zh="示例 · 追加对话">Demo · Follow-up turn</option>
+            <option value="custom" disabled data-zh="自定义输入">Custom input</option>
+          </select>
+          <button id="report">
+            <svg viewBox="0 0 18 18"><path d="M9 2v10m-4-4 4 4 4-4M2 12v4h14v-4" /></svg>
+            JSON
+          </button>
+        </div>
+      </div>
+      <section class="map">
+        <div class="flex summary">
+          <div>
+            <div class="cap" data-zh="共享前缀">SHARED PREFIX</div>
+            <div class="metric">
+              <strong id="percent"></strong>
+              <span id="bytes"></span>
+            </div>
+          </div>
+          <div class="switch">
+            <button id="orig" data-zh="原始">Original</button>
+            <button id="new" data-zh="模拟调整">What if?</button>
+          </div>
+        </div>
+        <div id="chart"></div>
+        <div class="legend">
+          <span>
+            <i class="s"></i>
+            <span data-zh="共享字节">Shared bytes</span>
+          </span>
+          <span>
+            <i class="d"></i>
+            <span data-zh="首次差异">First change</span>
+          </span>
+          <span>
+            <i></i>
+            <span data-zh="其余部分">Remaining</span>
+          </span>
+          <span id="count"></span>
+        </div>
+      </section>
+      <div class="grid">
+        <section class="diff">
+          <div class="flex">
+            <h2 data-zh="首个差异">First change</h2>
+            <button id="hide" class="plain"><span data-zh="隐藏内容">Hide values</span></button>
+          </div>
+          <div id="path" dir="ltr"></div>
+          <div id="fragments"></div>
+          <div id="detail"></div>
+        </section>
+        <section class="fix">
+          <div class="cap">
+            <svg viewBox="0 0 18 18"><path d="m2 13 5-5 3 3 6-7m-5 0h5v5" /></svg>
+            <span data-zh="调整模拟">WHAT IF</span>
+          </div>
+          <h2 id="action"></h2>
+          <div id="gain"></div>
+          <p id="explain"></p>
+          <div class="flex">
+            <button id="try"></button>
+            <button class="plain" id="view" data-zh="查看改动">Inspect edit</button>
+          </div>
+        </section>
+      </div>
+      <div id="warnings" role="status"></div>
+      <footer>
+        <span data-zh="按投影 JSON 的 UTF-8 字节计算，实际缓存命中请查看服务商用量。">
+          Measured on projected JSON in UTF-8 bytes. Check provider usage for real cache hits.
+        </span>
+        <button id="review" data-zh="查看输入" class="plain">View input</button>
+      </footer>
+    </main>
+    <dialog id="editor">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="比较 2–200 个请求">Compare 2–200 requests</h2>
+      <p data-zh="粘贴 JSON 数组、JSONL，或选择多个文件。仅需请求体，请去除请求头。">
+        Paste a JSON array or JSONL, or choose multiple files. Use request bodies without headers.
+      </p>
+      <textarea
+        id="data"
+        spellcheck="false"
+        aria-label="Request bodies"
+        placeholder='[{"input":"Hello"},{"input":"Hello there"}]'
+      ></textarea>
+      <div id="error" role="alert"></div>
+      <div class="tools">
+        <button id="upload" data-zh="选择文件">Choose files</button>
+        <input type="file" id="files" multiple hidden />
+        <button id="empty" data-zh="清空">Clear</button>
+        <div class="spacer"></div>
+        <button id="analyze" class="blue" data-zh="比较">Compare</button>
+      </div>
+    </dialog>
+    <dialog id="method">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="如何计算">How it works</h2>
+      <p
+        data-zh="对每次请求，仅保留下列顶层字段并按此顺序投影。其他顶层字段不参与比较，嵌套对象沿用 JavaScript 键顺序。"
+      >
+        Keep the following top-level keys in this order. Omit all other top-level keys. Nested
+        objects retain JavaScript key order.
+      </p>
+      <pre id="keys"></pre>
+      <p
+        data-zh="转成紧凑 JSON，比较所有请求开头相同的完整 Unicode 字符。按 UTF-8 字节计数，除以最长请求投影的字节数。"
+      >
+        Serialize as compact JSON. Count UTF-8 bytes of complete Unicode characters shared from the
+        start of every request. Divide by the longest projection in bytes.
+      </p>
+      <p
+        data-zh="这是本地诊断模型。实际分词、模板、路由、缓存有效期和最短长度取决于服务商。改变顺序可能改变模型行为，应用前请评测。"
+      >
+        This is a local diagnostic model. Tokenization, templates, routing, expiry and minimum
+        lengths vary. Order can affect model behavior. Evaluate edits before deployment.
+      </p>
+      <p data-zh="JSON 报告仅含原始分析的指标、脱敏路径和模拟增量。自定义字段名会显示为 *。">
+        JSON reports contain original metrics, masked paths and possible gains. Custom keys are
+        replaced by *.
+      </p>
+      <pre>
+node cli.js requests.jsonl --json
+node cli.js requests.jsonl --min-share 75</pre
+      >
+    </dialog>
+    <dialog id="inspect">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="检查调整后的请求">Proposed request bodies</h2>
+      <p data-zh="包含完整输入。请检查语义，调整顺序可能改变模型行为。">
+        Includes full inputs. Check semantics before applying. Reordering can affect model behavior.
+      </p>
+      <textarea id="candidate" readonly aria-label="Proposed request bodies"></textarea>
+      <div class="tools">
+        <button id="save" data-zh="保存完整 JSON">Save full JSON</button>
+        <button id="edit" class="blue" data-zh="继续编辑">Edit proposal</button>
+      </div>
+    </dialog>
+    <script type="module">
+      // A reproducible comparison model, deliberately independent of provider tokenizers.
+// Order top-level prompt fields explicitly. Keep nested key and array order intact.
+const fields = [
+  'model',
+  'tools',
+  'tool_choice',
+  'response_format',
+  'text',
+  'reasoning',
+  'thinking',
+  'instructions',
+  'system',
+  'messages',
+  'input',
+  'prompt',
+];
+const encoder = new TextEncoder();
+const bytes = (str) => encoder.encode(str).length;
+const record = (x) => x && typeof x === 'object' && !Array.isArray(x);
+const same = (values) => values.every((v) => v === values[0]);
+const own = (x, k) => x != null && Object.hasOwn(x, k);
+const pathString = (path) =>
+  path.map((k) => '/' + String(k).replaceAll('~', '~0').replaceAll('/', '~1')).join('');
+function at(item, path) {
+  return path.reduce((v, k) => (own(v, k) ? v[k] : undefined), item);
+}
+
+function parseRequests(input) {
+  // Suppress parser diagnostics containing potentially sensitive strings.
+  const text = input.trim();
+  if (!text) throw Error('Empty input.');
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    const rows = text.split(/\r?\n/);
+    value = [];
+    for (let i = 0; i < rows.length; i++) {
+      if (!rows[i].trim()) continue;
+      try {
+        value.push(JSON.parse(rows[i]));
+      } catch {
+        throw Error('Expected JSON, an array or JSONL. Check line ' + (i + 1) + '.');
+      }
+    }
+  }
+  return Array.isArray(value) ? value : [value];
+}
+
+function validate(x, depth = 0) {
+  if (depth > 80) throw Error('JSON nesting exceeds 80 levels.');
+  if (typeof x === 'number' && !Number.isFinite(x)) throw Error('Numbers must be finite.');
+  if (x && typeof x === 'object') for (const value of Object.values(x)) validate(value, depth + 1);
+}
+
+function project(request) {
+  if (
+    !record(request) ||
+    !['input', 'messages', 'system', 'instructions', 'prompt'].some((k) => own(request, k))
+  )
+    throw Error('Each request needs input, messages, instructions, system or prompt.');
+  validate(request);
+  return Object.fromEntries(fields.filter((k) => own(request, k)).map((k) => [k, request[k]]));
+}
+
+// Use an entire Unicode code point as the smallest matching unit.
+function commonLength(strings) {
+  const first = strings[0];
+  let n = first.length;
+  for (let j = 1; j < strings.length; j++) {
+    let i = 0;
+    const other = strings[j];
+    while (i < n && first.charCodeAt(i) === other.charCodeAt(i)) i++;
+    n = i;
+  }
+  if (n && /[\ud800-\udbff]/.test(first[n - 1]) && /[\udc00-\udfff]/.test(first[n] || '')) n--;
+  return n;
+}
+
+// Follow serialization order, including array lengths and object insertion order.
+function difference(values, path = []) {
+  if (same(values)) return null;
+  if (values.every(Array.isArray)) {
+    const limit = Math.max(...values.map((v) => v.length));
+    for (let i = 0; i < limit; i++) {
+      const d = difference(
+        values.map((v) => v[i]),
+        path.concat(i),
+      );
+      if (d) return d;
+    }
+  } else if (values.every(record)) {
+    const keys = values.map(Object.keys);
+    const limit = Math.max(...keys.map((v) => v.length));
+    for (let i = 0; i < limit; i++) {
+      const names = keys.map((keys) => keys[i]);
+      if (!same(names)) {
+        const orderOnly = same(keys.map((k) => JSON.stringify([...k].sort())));
+        const available = names.filter((k) => k !== undefined);
+        return {
+          path: !orderOnly && same(available) ? path.concat(available[0]) : path,
+          reason: orderOnly ? 'keys' : 'shape',
+        };
+      }
+      const d = difference(
+        values.map((v) => v[names[0]]),
+        path.concat(names[0]),
+      );
+      if (d) return d;
+    }
+  } else {
+    return { path, reason: values.includes(undefined) ? 'length' : 'value' };
+  }
+  return null;
+}
+
+function measure(projected) {
+  const strings = projected.map((item) => JSON.stringify(item));
+  const sizes = strings.map(bytes);
+  const common = bytes(strings[0].slice(0, commonLength(strings)));
+  const changed = difference(projected);
+  return { common, sizes, percent: (100 * common) / Math.max(...sizes), changed };
+}
+
+function substitute(items, path, values) {
+  return items.map((item, i) => {
+    const copy = structuredClone(item);
+    const container = at(copy, path.slice(0, -1));
+    container[path.at(-1)] = values[i];
+    return copy;
+  });
+}
+
+function propose(requests, projected, baseline) {
+  const diff = baseline.changed;
+  if (!diff) return null;
+  const path = diff.path,
+    values = projected.map((v) => at(v, path));
+  const choices = [];
+  function consider(kind, p, parts) {
+    const trial = substitute(projected, p, parts);
+    const stats = measure(trial);
+    if (stats.common > baseline.common)
+      choices.push({
+        kind,
+        path: p,
+        gain: stats.common - baseline.common,
+        stats,
+        requests: substitute(requests, p, parts),
+      });
+  }
+  // Sorting is offered only if it makes every tool list exactly identical.
+  if (path[0] === 'tools' && projected.every((v) => Array.isArray(v.tools))) {
+    const lists = projected.map((v) =>
+      [...v.tools].sort((a, b) => {
+        const x = JSON.stringify(a),
+          y = JSON.stringify(b);
+        return x < y ? -1 : x > y ? 1 : 0;
+      }),
+    );
+    if (same(lists.map((v) => JSON.stringify(v)))) consider('tools', ['tools'], lists);
+  }
+  if (diff.reason === 'keys' && path.length && values.every(record)) {
+    const sorted = values.map((v) =>
+      Object.fromEntries(
+        Object.keys(v)
+          .sort()
+          .map((k) => [k, v[k]]),
+      ),
+    );
+    if (same(sorted.map((v) => JSON.stringify(v)))) consider('keys', path, sorted);
+  }
+  // Preserve role, block, all text and line separator style. Never cross messages.
+  if (
+    ['system', 'instructions', 'messages', 'input', 'prompt'].includes(path[0]) &&
+    ['system', 'instructions', 'content', 'text', 'input', 'prompt'].includes(path.at(-1)) &&
+    values.every((v) => typeof v === 'string' && v.includes('\n'))
+  ) {
+    const seps = values.map((v) => (v.includes('\r\n') ? '\r\n' : '\n'));
+    const lines = values.map((v, i) => v.split(seps[i]));
+    if (same(lines.map((rows) => rows.length)) && lines[0].length <= 10000) {
+      const stable = [],
+        variable = [];
+      const tail = lines.every((r) => r.at(-1) === '') ? [lines[0].length - 1] : [];
+      for (let i = 0; i < lines[0].length - tail.length; i++) {
+        (same(lines.map((r) => r[i])) ? stable : variable).push(i);
+      }
+      if (stable.length && variable.length) {
+        const order = stable.concat(variable, tail);
+        const updated = lines.map((r, i) => order.map((j) => r[j]).join(seps[i]));
+        consider('lines', path, updated);
+      }
+    }
+  }
+  return choices.sort((a, b) => b.gain - a.gain)[0] || null;
+}
+
+function analyze(requests) {
+  if (!Array.isArray(requests) || requests.length < 2 || requests.length > 200)
+    throw Error('Compare 2 to 200 requests.');
+  const projected = requests.map(project);
+  const stats = measure(projected);
+  const skipped = new Set(requests.flatMap(Object.keys).filter((k) => !fields.includes(k)));
+  const warnings = [];
+  if (skipped.size) warnings.push('excluded');
+  if (!same(projected.map((v) => v.model))) warnings.push('model');
+  if (requests.some((v) => own(v, 'previous_response_id') || own(v, 'conversation')))
+    warnings.push('history');
+  if (!same(requests.map((v) => v.prompt_cache_key))) warnings.push('routing');
+  const candidate = propose(requests, projected, stats);
+  return { ...stats, skipped: skipped.size, warnings, candidate };
+}
+
+// Keep prompts and unknown keys out of the default CLI and exported JSON.
+const safeKeys = new Set([
+  ...fields,
+  'content',
+  'role',
+  'type',
+  'name',
+  'description',
+  'function',
+  'parameters',
+  'properties',
+  'items',
+  'input_schema',
+  'arguments',
+  'cache_control',
+  'required',
+  'strict',
+]);
+function pointer(path, mask = false) {
+  return (
+    pathString(path.map((k) => (mask && typeof k === 'string' && !safeKeys.has(k) ? '*' : k))) ||
+    '(root)'
+  );
+}
+function report(result) {
+  const { common, sizes, percent, changed, skipped, warnings, candidate } = result;
+  return {
+    format: 'prefixray/v1',
+    unit: 'projected UTF-8 bytes',
+    count: sizes.length,
+    sizes,
+    common,
+    percent: +percent.toFixed(3),
+    first: changed ? pointer(changed.path, true) : null,
+    reason: changed?.reason ?? null,
+    excludedKeys: skipped,
+    warnings,
+    candidate: candidate
+      ? {
+          kind: candidate.kind,
+          path: pointer(candidate.path, true),
+          common: candidate.stats.common,
+          gain: candidate.gain,
+        }
+      : null,
+  };
+}
+
+const rules = [
+  'You are a release engineer. Read the supplied change and return a concise review.',
+  'Group breaking behavior, migrations and follow-up work into separate sections.',
+  'Use evidence from the diff. Reference a path and a line when available.',
+  'Avoid guesses. If information is missing, ask one specific question.',
+  'For each risk, provide one small reproducible check and describe the expected result.',
+  'Keep code identifiers unchanged. Preserve technical terms from the original report.',
+  'Prioritize user-visible issues. Leave out formatting preferences and generated files.',
+  'Finish with a one-sentence summary of the impact for the on-call engineer.',
+].join('\n');
+const tools = ['search_files', 'read_patch', 'list_owners'].map((name) => ({
+  name,
+  description: name.replaceAll('_', ' ') + ' in this workspace',
+  input_schema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] },
+}));
+const examples = {
+  timestamp: ['09:14:22', '13:42:01', '17:38:55'].map((time, i) => ({
+    model: 'demo-chat',
+    messages: [
+      { role: 'system', content: 'Review rules\nRun time: 2026-05-18 ' + time + ' UTC\n' + rules },
+      {
+        role: 'user',
+        content: [
+          'Review the login change.',
+          'Check the export handler.',
+          'Inspect the retry logic.',
+        ][i],
+      },
+    ],
+    temperature: 0.1,
+  })),
+  tools: [tools, [tools[1], tools[2], tools[0]]].map((list, i) => ({
+    model: 'demo-messages',
+    tools: list,
+    system: rules,
+    messages: [{ role: 'user', content: i ? 'Review parser.ts' : 'Review client.ts' }],
+  })),
+  continuation: [false, true].map((more) => ({
+    model: 'demo-responses',
+    instructions: rules,
+    input: [
+      { role: 'user', content: 'Check this change.' },
+      ...(more ? [{ role: 'assistant', content: 'Please include the diff.' }] : []),
+    ],
+  })),
+};
+
+const $ = (id) => document.getElementById(id);
+let input,
+  result,
+  preview = false,
+  masked = false,
+  zh = false;
+const tr = (en, cn) => (zh ? cn : en);
+function node(tag, value) {
+  const el = document.createElement(tag);
+  if (value !== undefined) el.textContent = value;
+  return el;
+}
+function download(name, object) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(object, null, 2) + '\n'], { type: 'application/json' }),
+  );
+  const a = node('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function load(requests) {
+  const analysis = analyze(requests);
+  result = analysis;
+  input = requests;
+  preview = false;
+  $('chart').replaceChildren();
+  draw();
+}
+
+function chart(stats) {
+  const { sizes, common, percent, changed } = stats;
+  const max = Math.max(...sizes);
+  $('percent').textContent = percent.toFixed(1) + '%';
+  $('bytes').textContent = common + ' / ' + max + ' B';
+  $('count').textContent = sizes.length + tr(' requests', ' 个请求');
+  const container = $('chart');
+  sizes.forEach((n, i) => {
+    let row = container.children[i];
+    if (!row) {
+      row = node('div');
+      row.className = 'row';
+      const track = node('div');
+      track.className = 'track';
+      track.append(node('i'), node('u'), node('b'));
+      row.append(node('span', 'R' + (i + 1)), track, node('span'));
+      container.append(row);
+    }
+    const [full, match, marker] = row.children[1].children;
+    full.style.width = (100 * n) / max + '%';
+    match.style.width = (100 * common) / max + '%';
+    marker.hidden = !changed;
+    marker.style.left = (100 * common) / max + '%';
+    row.lastChild.textContent = n + ' B';
+  });
+}
+
+function differenceCard(stats, requests) {
+  const diff = stats.changed;
+  const fragments = $('fragments');
+  fragments.replaceChildren();
+  fragments.hidden = !diff || masked;
+  $('hide').hidden = !diff;
+  $('hide').textContent = masked ? tr('Show values', '显示内容') : tr('Hide values', '隐藏内容');
+  $('path').textContent = diff ? pointer(diff.path, masked) : tr('No change', '未发现差异');
+  if (!diff) {
+    $('detail').textContent = tr(
+      'All included fields are identical. Excluded fields may still vary.',
+      '参与比较的字段完全一致，未参与的字段仍可能不同。',
+    );
+    return;
+  }
+  const samples = requests.map((x) => (diff.path.length ? at(x, diff.path) : project(x)));
+  const texts = samples.map((v) =>
+    v === undefined ? tr('(absent)', '（不存在）') : typeof v === 'string' ? v : JSON.stringify(v),
+  );
+  const offset = commonLength(texts);
+  const seen = new Set();
+  // Select distinct excerpts even if the first few requests are identical.
+  texts.forEach((value, i) => {
+    if (masked || seen.size === 4 || seen.has(value)) return;
+    seen.add(value);
+    const line = node('div');
+    line.className = 'snippet';
+    const code = node('code');
+    const before = Array.from(value.slice(0, offset)).slice(-22).join('');
+    const tail = Array.from(value.slice(offset, offset + 68));
+    const cut = tail.slice(0, 8).join('') || '∅';
+    const end = tail.slice(8, 24).join('');
+    const visible = (s) => s.replaceAll('\n', '↵').replaceAll('\r', '␍').replaceAll('\t', '⇥');
+    code.dir = 'ltr';
+    code.append(
+      (before.length < offset ? '…' : '') + visible(before),
+      node('mark', visible(cut)),
+      visible(end) + (tail.length > 24 ? '…' : ''),
+    );
+    line.append(node('span', 'R' + (i + 1)), code);
+    fragments.append(line);
+  });
+  const prefix = texts[0].slice(0, offset).split('\n');
+  const reasons = {
+    keys: tr('Object keys appear in a different order.', '对象的键顺序不同。'),
+    shape: tr('The set of fields changed.', '对象的字段集合发生了变化。'),
+    length: tr('An item is absent in at least one request.', '至少有一个请求缺少这项内容。'),
+    value: tr('Values start to differ here.', '字段值从这里开始不同。'),
+  };
+  const place = samples.every((v) => typeof v === 'string')
+    ? tr(
+        'Line ' +
+          prefix.length +
+          ' · column ' +
+          (Array.from(prefix.at(-1)).length + 1) +
+          ' in the field.',
+        '字段内第 ' + prefix.length + ' 行，第 ' + (Array.from(prefix.at(-1)).length + 1) + ' 列。',
+      )
+    : reasons[diff.reason];
+  $('detail').textContent =
+    (masked ? reasons[diff.reason] : place) +
+    ' ' +
+    (seen.size === 4 ? tr('Up to four samples.', '最多展示四个样本。') : '');
+}
+
+function suggestion() {
+  const c = result.candidate;
+  const actions = {
+    tools: [
+      tr('Use a consistent tool order', '固定工具顺序'),
+      tr(
+        'The lists contain the same definitions. Try one deterministic order and retest tool selection.',
+        '这些列表包含相同的工具定义。试用统一顺序，并重新测试模型的工具选择。',
+      ),
+    ],
+    keys: [
+      tr('Align object keys', '统一对象键顺序'),
+      tr(
+        'Only the order differs in this object. Use the same serializer across requests.',
+        '这个对象仅有键顺序不同。各次请求可使用相同的序列化方式。',
+      ),
+    ],
+    lines: [
+      tr('Move changing lines to the end', '将变化的行放在末尾'),
+      tr(
+        'Keep stable lines first in the same text field. Check that the new order preserves meaning.',
+        '在同一个文本字段中把稳定内容放在前面。请确认调整后语义不变。',
+      ),
+    ],
+    none: [
+      tr('No automatic rearrangement', '没有可自动调整的内容'),
+      tr(
+        'Review the first change manually. Roles and conversation turns stay in their original order.',
+        '请检查首个变化位置。工具保留角色及对话轮次顺序。',
+      ),
+    ],
+    same: [
+      tr('The projections match', '请求投影相同'),
+      tr(
+        'If cache usage differs, check routing, model, expiry, and provider-specific constraints.',
+        '若实际缓存命中情况不同，请检查路由、模型、过期时间和服务商的约束。',
+      ),
+    ],
+  };
+  const [action, explain] = actions[c?.kind || (result.changed ? 'none' : 'same')];
+  $('action').textContent = action;
+  $('explain').textContent = explain;
+  $('gain').textContent = c ? result.common + ' → ' + c.stats.common + ' B' : '';
+  $('try').textContent = preview
+    ? tr('Show original', '查看原始结果')
+    : tr('Preview change', '预览调整');
+  $('view').hidden = $('try').hidden = !c;
+  $('new').disabled = !c;
+  $('orig').setAttribute('aria-pressed', !preview);
+  $('new').setAttribute('aria-pressed', preview);
+}
+function draw() {
+  const stats = preview ? result.candidate.stats : result;
+  const requests = preview ? result.candidate.requests : input;
+  chart(stats);
+  differenceCard(stats, requests);
+  suggestion();
+  const warning = {
+    model: tr(
+      'Models differ. Compare requests to the same model.',
+      '模型不同，请优先比较相同模型的请求。',
+    ),
+    history: tr('Server-side history is unavailable.', '未包含服务端保存的历史。'),
+    routing: tr('Routing keys differ.', '缓存路由键不同。'),
+  };
+  const skipped = result.skipped
+    ? tr(
+        ' · ' +
+          result.skipped +
+          ' top-level ' +
+          (result.skipped === 1 ? 'key' : 'keys') +
+          ' excluded',
+        ' · 已排除 ' + result.skipped + ' 个顶层字段',
+      )
+    : '';
+  $('count').textContent += skipped;
+  $('warnings').textContent = result.warnings
+    .map((k) => warning[k])
+    .filter(Boolean)
+    .join(' ');
+}
+
+$('lang').onclick = () => {
+  zh = !zh;
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  for (const el of document.querySelectorAll('[data-zh]')) {
+    el.dataset.en ??= el.textContent;
+    el.textContent = tr(el.dataset.en, el.dataset.zh);
+  }
+  $('lang').textContent = tr('中文', 'EN');
+  draw();
+};
+$('about').onclick = () => $('method').showModal();
+$('keys').textContent = fields.join(' → ');
+$('example').onchange = (e) => load(examples[e.target.value]);
+$('hide').onclick = () => {
+  masked = !masked;
+  draw();
+};
+$('orig').onclick = () => {
+  preview = false;
+  draw();
+};
+$('new').onclick = () => {
+  preview = true;
+  draw();
+};
+$('try').onclick = () => {
+  preview = !preview;
+  draw();
+};
+$('report').onclick = () => download('prefix-report.json', report(result));
+$('view').onclick = () => {
+  $('candidate').value = JSON.stringify(result.candidate.requests, null, 2);
+  $('inspect').showModal();
+};
+$('save').onclick = () => download('proposed-requests.json', result.candidate.requests);
+function editor(data) {
+  $('data').value = data ? JSON.stringify(data, null, 2) : '';
+  $('error').textContent = '';
+  $('editor').showModal();
+  $('data').focus();
+}
+$('inspect').onclose = () => {
+  $('candidate').value = '';
+};
+$('editor').onclose = () => {
+  $('data').value = '';
+};
+$('edit').onclick = () => {
+  $('inspect').close();
+  editor(result.candidate.requests);
+};
+$('open').onclick = () => editor();
+$('review').onclick = () => editor(input);
+$('upload').onclick = () => $('files').click();
+$('empty').onclick = () => {
+  $('data').value = '';
+  $('error').textContent = '';
+  $('data').focus();
+};
+function inputError(e) {
+  if (!zh) return e.message;
+  const line = /Check line (\d+)/.exec(e.message);
+  if (line) return '请输入 JSON 对象、数组或 JSONL，请检查第 ' + line[1] + ' 行。';
+  const messages = {
+    'Empty input.': '请先输入请求体。',
+    'Compare 2 to 200 requests.': '请提供 2–200 个请求。',
+    'JSON nesting exceeds 80 levels.': 'JSON 嵌套超过 80 层。',
+    'Numbers must be finite.': '数字必须为有限值。',
+    'Each request needs input, messages, instructions, system or prompt.':
+      '每个请求需要 input、messages、instructions、system 或 prompt 字段。',
+  };
+  return messages[e.message] || e.message;
+}
+$('files').onchange = async (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (!files.length) return;
+  try {
+    if (files.reduce((n, f) => n + f.size, 0) > 8_000_000)
+      throw Error(tr('Limit: 8 MB.', '请将总大小控制在 8 MB 以内。'));
+    const rows = (await Promise.all(files.map((f) => f.text()))).flatMap(parseRequests);
+    $('data').value = JSON.stringify(rows);
+    $('error').textContent = '';
+  } catch (e) {
+    $('error').textContent = inputError(e);
+  }
+};
+$('analyze').onclick = () => {
+  try {
+    if (bytes($('data').value) > 8_000_000)
+      throw Error(tr('Limit: 8 MB.', '请将总大小控制在 8 MB 以内。'));
+    load(parseRequests($('data').value));
+    $('example').value = 'custom';
+    $('editor').close();
+  } catch (e) {
+    $('error').textContent = inputError(e);
+  }
+};
+load(examples.timestamp);
+if (new URLSearchParams(location.search).get('lang') === 'zh') $('lang').click();
+
+    </script>
+  </body>
+</html>
