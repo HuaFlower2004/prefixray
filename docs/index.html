@@ -3026,7 +3026,7 @@ $('sweep').onclick = () => {
     </script>
   <script type="module">// Only the selected color scheme is remembered. Install commands are text.
 (() => {
-  const product = {"name":"prefixray","version":"0.3.0","initial":"day","title":"PrefixRay","short":"Diagnose prompt prefix drift and cache usage","skill":"compare-prefix","color":"#354FED","en":"Compare these requests and identify the first break in the shared prefix.","zh":"找出这批请求里最早变化的字段，解释缓存复用情况。","shot":"inspector.png","runtime":["core.js","scenario.js"],"actions":[["open","Compare request bodies","比较请求"],["workload","Replay a workload","时序模拟"],["hide","Toggle input visibility","显示或隐藏内容"],["try","Toggle rearrangement","切换模拟调整"],["review","Inspect request JSON","查看输入"],["report","Save the report","保存报告"]]};
+  const product = {"name":"prefixray","version":"0.3.1","initial":"day","title":"PrefixRay","short":"Find prompt cache breaks","skill":"compare-prefix","color":"#354FED","en":"Compare these requests and identify the first break in the shared prefix.","zh":"找出这批请求里最早变化的字段，解释缓存复用情况。","shot":"inspector.png","runtime":["core.js","scenario.js"],"actions":[["open","Compare request bodies","比较请求"],["workload","Replay a workload","时序模拟"],["hide","Toggle input visibility","显示或隐藏内容"],["try","Toggle rearrangement","切换模拟调整"],["review","Inspect request JSON","查看输入"],["report","Save the report","保存报告"]],"listing":"Compare request bodies to find where a shared prefix ends. Simulate reuse across tenants, routes and time limits. Inspect projected UTF-8 byte counts alongside separately reported token usage when supplied. These local estimates can guide experiments. They cannot establish a provider cache hit, a bill or future savings.","quickstart":"Supply two request bodies for a field comparison. Use a time-ordered trace for a simulation. Measured tokens and projected byte reuse are different quantities."};
   const { name, version, initial, title, skill } = product;
   const by = (id) => document.getElementById(id);
   const cn = () => document.documentElement.lang.startsWith('zh');
@@ -3225,7 +3225,11 @@ $('sweep').onclick = () => {
         say('Offline plugin ZIP', '离线插件包'),
         github + '/releases/download/v' + version + '/' + name + '-plugin-' + version + '.zip',
       ),
-      link(say('Privacy', '隐私说明'), github + '/blob/main/PRIVACY.md'),
+      link(
+        say('Video and cases', '视频与用例'),
+        'https://huaflower2004.github.io/' + name + '/walkthrough/',
+      ),
+      link(say('Privacy', '隐私说明'), 'https://huaflower2004.github.io/' + name + '/privacy/'),
     );
     guide.replaceChildren(
       heading(guide, say('Install plugin', '安装插件')),

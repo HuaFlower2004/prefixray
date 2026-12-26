@@ -1,6 +1,6 @@
 {
   "name": "prefixray",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "See where LLM requests diverge and try prefix changes locally, in a browser or CI.",
   "author": {
     "name": "HuaFlower2004",
@@ -18,8 +18,8 @@
   ],
   "icon": "./assets/icon.png",
   "documentationUrl": "https://huaflower2004.github.io/prefixray/",
-  "supportUrl": "https://github.com/HuaFlower2004/prefixray/issues",
-  "privacyPolicyUrl": "https://github.com/HuaFlower2004/prefixray/blob/main/PRIVACY.md",
+  "supportUrl": "https://huaflower2004.github.io/prefixray/support/",
+  "privacyPolicyUrl": "https://huaflower2004.github.io/prefixray/privacy/",
   "mcpServers": {
     "prefixray-tools": {
       "command": "node",

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy information · PrefixRay</title>
+<meta name="description" content="Inputs, processing, retention, sharing and controls in PrefixRay.">
+<link rel="canonical" href="https://huaflower2004.github.io/prefixray/privacy/"><meta property="og:title" content="Privacy information · PrefixRay">
+<meta property="og:description" content="Inputs, processing, retention, sharing and controls in PrefixRay."><meta property="og:type" content="article">
+<meta property="og:image" content="https://huaflower2004.github.io/prefixray/inspector.png"><meta property="og:url" content="https://huaflower2004.github.io/prefixray/privacy/">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#354FED">
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../review.css">
+</head>
+<body style="--tone:#354FED"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><nav aria-label="Main menu"><a class="logo" href="../"><i aria-hidden="true"></i>PrefixRay</a><a href="../walkthrough/">Walkthrough</a><a href="https://github.com/HuaFlower2004/prefixray">Source</a><a href="../?lang=en&install=codex" class="pill">Install</a></nav></div></header>
+<main class="wrap" id="main"><article class="legal"><div class="eyebrow">HuaFlower2004 &nbsp;/&nbsp; PrefixRay</div><h1>PrefixRay privacy information</h1>
+<p>HuaFlower2004 maintains this MIT-licensed developer tool. This notice covers the local plugin, its optional standalone CLI and the browser demo. Last updated 26 December 2026.</p>
+<h2>What runs on your device</h2>
+<p>Enabling the plugin lets the host start a local Node.js server over standard input and output. It has no HTTP listener, analytics, automatic startup hook or remote model client. The MCP server does not open personal data files at startup.</p>
+<p>Model request bodies and traces may carry names, prompts and tenant identifiers. Tools project those inputs locally to measure prefix drift and simulate cache reuse. Reports include masked field paths, sizes, time and token counters. Full request bodies can remain in a candidate export.</p>
+<h2>Who can receive the data</h2>
+<p>The MCP server does not send inputs or results to the maintainer. Your assistant can send tool arguments, results and chat history to its service according to your client and workspace settings. Use the standalone CLI with local files for sensitive material and omit credentials from inputs.</p>
+<p>The simulation runs on supplied records. It does not request billing or cache information from a model provider.</p>
+<p>The hosted pages and downloads use GitHub. GitHub may process network identifiers and request logs under its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>. The static demo processes example data in the browser. Opening a support issue shares what you post publicly.</p>
+<h2>Retention and control</h2>
+<p>The MCP tools keep no persistent query log. Request data is processed in memory and is released when the process ends. Host conversation history, local client logs and third-party services follow their own retention settings. The browser may store your theme until you clear site data.</p>
+<p>Delete any local trace, proposed request and report files you export to clear those copies.</p>
+<p>Disable or uninstall the plugin through the host to remove its tools. Uninstalling does not delete files you saved separately. For privacy questions, use <a href="https://github.com/HuaFlower2004/prefixray/issues">project support</a> without sharing private details. Use short fictional JSON requests without authorization headers, customer data, real tenant IDs or API keys.</p>
+</article></main>
+<footer class="wrap"><div class="foot"><div class="row"><a href="https://github.com/HuaFlower2004/prefixray">HuaFlower2004 / PrefixRay</a><a href="https://github.com/HuaFlower2004/prefixray/releases/tag/v0.3.1">v0.3.1</a></div>
+<div class="row"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms of use</a></div></div></footer>
+</body></html>

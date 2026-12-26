@@ -4,7 +4,7 @@
 
 **[中文演示](https://huaflower2004.github.io/prefixray/?lang=zh)** · [下载](https://github.com/HuaFlower2004/prefixray/releases/latest) · [English](README.md) · [示例 JSONL](examples/timestamp.jsonl) · [网页截图](docs/inspector.png)
 
-**[安装 Codex](https://huaflower2004.github.io/prefixray/?lang=zh&install=codex)** · **[安装 Claude Code](https://huaflower2004.github.io/prefixray/?lang=zh&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/prefixray/releases/download/v0.3.0/prefixray-plugin-0.3.0.zip) · [隐私](PRIVACY.md)
+**[安装 Codex](https://huaflower2004.github.io/prefixray/?lang=zh&install=codex)** · **[安装 Claude Code](https://huaflower2004.github.io/prefixray/?lang=zh&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/prefixray/releases/download/v0.3.1/prefixray-plugin-0.3.1.zip) · [隐私](PRIVACY.md) · [视频与可复现实例](https://huaflower2004.github.io/prefixray/walkthrough/)
 
 ![演示移动时间戳并固定工具顺序](docs/tour.gif)
 

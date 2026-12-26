@@ -4,7 +4,7 @@
 
 **[Live demo](https://huaflower2004.github.io/prefixray/)** · [Download](https://github.com/HuaFlower2004/prefixray/releases/latest) · [简体中文](README.zh-CN.md) · [Example JSONL](examples/timestamp.jsonl) · [Inspector screenshot](docs/inspector.png)
 
-**[Install for Codex](https://huaflower2004.github.io/prefixray/?lang=en&install=codex)** · **[Install for Claude Code](https://huaflower2004.github.io/prefixray/?lang=en&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/prefixray/releases/download/v0.3.0/prefixray-plugin-0.3.0.zip) · [Privacy](PRIVACY.md)
+**[Install for Codex](https://huaflower2004.github.io/prefixray/?lang=en&install=codex)** · **[Install for Claude Code](https://huaflower2004.github.io/prefixray/?lang=en&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/prefixray/releases/download/v0.3.1/prefixray-plugin-0.3.1.zip) · [Privacy](PRIVACY.md) · [Walkthrough and reproducible cases](https://huaflower2004.github.io/prefixray/walkthrough/)
 
 ![A timestamp moves below stable instructions, then a changing tool order is normalized](docs/tour.gif)
 

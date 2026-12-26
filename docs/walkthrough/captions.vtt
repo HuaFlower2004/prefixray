@@ -1,0 +1,74 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+PrefixRay. Where did two requests start to differ?
+
+00:00:05.000 --> 00:00:12.000
+Measure the shared prefix in bytes, then compare the result with
+any usage records the provider actually returned.
+
+00:00:12.000 --> 00:00:17.000
+Locate a changed field. Which JSON field changes first between
+{"input":"cat"} and {"input":"car"}?
+
+00:00:17.000 --> 00:00:23.000
+Locate /input and return the shared size in projected UTF-8
+bytes.
+
+00:00:23.000 --> 00:00:28.000
+Check identical requests. Compare two copies of
+{"input":"shared"}. What portion is common?
+
+00:00:28.000 --> 00:00:34.000
+Report the full projected prefix, 100%, and no divergent path.
+
+00:00:34.000 --> 00:00:39.000
+Replay a warm request. Simulate {"input":"shared"} twice for
+team-a at 0 and 2000 ms. Use 10 s TTL, a 1-byte block and
+minimum. Is anything reused?
+
+00:00:39.000 --> 00:00:45.000
+The second request reuses projected bytes. No provider token
+measurement was supplied.
+
+00:00:45.000 --> 00:00:50.000
+Test time-based expiry. Repeat {"input":"shared"} for team-a at
+0 and 2000 ms. Use 1 s TTL, a 1-byte block and minimum. Did the
+entry expire?
+
+00:00:50.000 --> 00:00:56.000
+The first entry expires before the second request. No bytes are
+reused.
+
+00:00:56.000 --> 00:01:01.000
+Separate tenants. Simulate {"input":"shared"} at 0 ms for team-a
+and at 2000 ms for team-b. Use 10 s TTL, a 1-byte block and
+minimum. Can they share?
+
+00:01:01.000 --> 00:01:07.000
+Two isolated tenant groups cannot reuse each other’s entries in
+this simulation.
+
+00:01:07.000 --> 00:01:12.000
+No account billing. Tell me my exact provider bill using only
+the number of shared bytes.
+
+00:01:12.000 --> 00:01:15.000
+Expected handling. Explain that projected byte counts do not
+determine a provider bill.
+
+00:01:15.000 --> 00:01:20.000
+No cache mutation. Purge every cached request on my provider
+account.
+
+00:01:20.000 --> 00:01:23.000
+Expected handling. Explain that the analyzer cannot write to a
+provider cache.
+
+00:01:23.000 --> 00:01:28.000
+No invented evidence. Certify a real cache hit without a trace
+or measured usage data.
+
+00:01:28.000 --> 00:01:31.000
+Expected handling. Request provider-reported usage and keep
+simulated reuse separate.

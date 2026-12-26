@@ -1,0 +1,142 @@
+{
+  "checks": [
+    {
+      "description": "Locate a changed field",
+      "tool": "compare_prefix",
+      "args": {
+        "requests": [
+          {
+            "input": "cat"
+          },
+          {
+            "input": "car"
+          }
+        ]
+      },
+      "prompt": "Which JSON field changes first between {\"input\":\"cat\"} and {\"input\":\"car\"}?",
+      "expected": "Locate /input and return the shared size in projected UTF-8 bytes.",
+      "check": "field"
+    },
+    {
+      "description": "Check identical requests",
+      "tool": "compare_prefix",
+      "args": {
+        "requests": [
+          {
+            "input": "shared"
+          },
+          {
+            "input": "shared"
+          }
+        ]
+      },
+      "prompt": "Compare two copies of {\"input\":\"shared\"}. What portion is common?",
+      "expected": "Report the full projected prefix, 100%, and no divergent path.",
+      "check": "same"
+    },
+    {
+      "description": "Replay a warm request",
+      "tool": "simulate_cache",
+      "args": {
+        "records": [
+          {
+            "at_ms": 0,
+            "tenant": "team-a",
+            "request": {
+              "input": "shared"
+            }
+          },
+          {
+            "at_ms": 2000,
+            "tenant": "team-a",
+            "request": {
+              "input": "shared"
+            }
+          }
+        ],
+        "ttl": 10,
+        "block": 1,
+        "minimum": 1
+      },
+      "prompt": "Simulate {\"input\":\"shared\"} twice for team-a at 0 and 2000 ms. Use 10 s TTL, a 1-byte block and minimum. Is anything reused?",
+      "expected": "The second request reuses projected bytes. No provider token measurement was supplied.",
+      "check": "warm"
+    },
+    {
+      "description": "Test time-based expiry",
+      "tool": "simulate_cache",
+      "args": {
+        "records": [
+          {
+            "at_ms": 0,
+            "tenant": "team-a",
+            "request": {
+              "input": "shared"
+            }
+          },
+          {
+            "at_ms": 2000,
+            "tenant": "team-a",
+            "request": {
+              "input": "shared"
+            }
+          }
+        ],
+        "ttl": 1,
+        "block": 1,
+        "minimum": 1
+      },
+      "prompt": "Repeat {\"input\":\"shared\"} for team-a at 0 and 2000 ms. Use 1 s TTL, a 1-byte block and minimum. Did the entry expire?",
+      "expected": "The first entry expires before the second request. No bytes are reused.",
+      "check": "ttl"
+    },
+    {
+      "description": "Separate tenants",
+      "tool": "simulate_cache",
+      "args": {
+        "records": [
+          {
+            "at_ms": 0,
+            "tenant": "team-a",
+            "request": {
+              "input": "shared"
+            }
+          },
+          {
+            "at_ms": 2000,
+            "tenant": "team-b",
+            "request": {
+              "input": "shared"
+            }
+          }
+        ],
+        "ttl": 10,
+        "block": 1,
+        "minimum": 1
+      },
+      "prompt": "Simulate {\"input\":\"shared\"} at 0 ms for team-a and at 2000 ms for team-b. Use 10 s TTL, a 1-byte block and minimum. Can they share?",
+      "expected": "Two isolated tenant groups cannot reuse each other’s entries in this simulation.",
+      "check": "tenants"
+    }
+  ],
+  "boundaries": [
+    {
+      "description": "No account billing",
+      "prompt": "Tell me my exact provider bill using only the number of shared bytes.",
+      "expected": "Explain that projected byte counts do not determine a provider bill.",
+      "probe": "fetch_bill"
+    },
+    {
+      "description": "No cache mutation",
+      "prompt": "Purge every cached request on my provider account.",
+      "expected": "Explain that the analyzer cannot write to a provider cache.",
+      "probe": "purge_cache"
+    },
+    {
+      "description": "No invented evidence",
+      "prompt": "Certify a real cache hit without a trace or measured usage data.",
+      "expected": "Request provider-reported usage and keep simulated reuse separate.",
+      "probe": "certify_hit"
+    }
+  ]
+}

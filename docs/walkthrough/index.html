@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrefixRay in 91 seconds · PrefixRay</title>
+<meta name="description" content="Measure the shared prefix in bytes, then compare the result with any usage records the provider actually returned.">
+<link rel="canonical" href="https://huaflower2004.github.io/prefixray/walkthrough/"><meta property="og:title" content="PrefixRay in 91 seconds · PrefixRay">
+<meta property="og:description" content="Measure the shared prefix in bytes, then compare the result with any usage records the provider actually returned."><meta property="og:type" content="article">
+<meta property="og:image" content="https://huaflower2004.github.io/prefixray/inspector.png"><meta property="og:url" content="https://huaflower2004.github.io/prefixray/walkthrough/">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#354FED">
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../review.css"><script defer src="view.js"></script>
+</head>
+<body style="--tone:#354FED"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><nav aria-label="Main menu"><a class="logo" href="../"><i aria-hidden="true"></i>PrefixRay</a><a href="#cases">Test cases</a><a href="https://github.com/HuaFlower2004/prefixray">Source</a><a href="../?lang=en&install=codex" class="pill">Install</a></nav></div></header>
+<main class="wrap" id="main"><section class="intro"><div class="eyebrow">PrefixRay / Interactive walkthrough</div><h1>Where did two requests start to differ?</h1><p>Measure the shared prefix in bytes, then compare the result with any usage records the provider actually returned.</p></section>
+<div class="split"><div class="media">
+<video id="video" controls playsinline preload="metadata" aria-label="PrefixRay recorded examples" aria-describedby="video-note" poster="../inspector.png">
+<source src="walkthrough.mp4" type="video/mp4"><track kind="captions" src="captions.vtt" srclang="en" label="English">
+<a href="walkthrough.mp4">Download the walkthrough</a></video>
+<p id="video-note">91 seconds · Silent, captioned playback of the demo and recorded local MCP results. The prompts illustrate each case. No model or live account was used.</p>
+<div class="actions"><a href="../?lang=en">Try the demo</a><a class="light" href="../?lang=en&amp;install=codex">Codex setup</a><a class="light" href="../?lang=en&amp;install=claude">Claude Code setup</a><a href="walkthrough.mp4" class="light" download="prefixray-walkthrough.mp4">MP4 ↓</a></div>
+</div><section class="track" aria-label="Video chapters"><h2>Jump to a case</h2><button type="button" data-sec="0" aria-current="true"><span class="time">00:00</span>Overview</button><button type="button" data-sec="12"><span class="time">00:12</span>Locate a changed field</button><button type="button" data-sec="23"><span class="time">00:23</span>Check identical requests</button><button type="button" data-sec="34"><span class="time">00:34</span>Replay a warm request</button><button type="button" data-sec="45"><span class="time">00:45</span>Test time-based expiry</button><button type="button" data-sec="56"><span class="time">00:56</span>Separate tenants</button><button type="button" data-sec="67"><span class="time">01:07</span>No account billing</button><button type="button" data-sec="75"><span class="time">01:15</span>No cache mutation</button><button type="button" data-sec="83"><span class="time">01:23</span>No invented evidence</button></section></div>
+<section id="cases"><h2>Replay the checks locally</h2><p>Use Node.js 20+ and Git. Review the <a href="https://github.com/HuaFlower2004/prefixray/blob/v0.3.1/scripts/walkthrough.mjs">test runner</a> and <a href="https://github.com/HuaFlower2004/prefixray/blob/v0.3.1/examples/walkthrough.json">sample inputs</a> first. This command starts the bundled server, checks its tool list and verifies five responses in an isolated environment.</p>
+<pre><code>git clone --depth 1 --branch v0.3.1 https://github.com/HuaFlower2004/prefixray.git
+cd prefixray
+node scripts/walkthrough.mjs --json</code></pre>
+<p class="meta">The cases show selected fields for readability. Run the command for complete responses. Read the <a href="../privacy/">data notes</a> before sharing any real input.</p>
+<h2>Five tool calls</h2><details id="case-1"><summary><span class="time">00:12</span><span>Locate a changed field</span><span class="chip">compare_prefix</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="12">Play at 00:12</button><button type="button" data-copy="q1">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q1">Which JSON field changes first between {&quot;input&quot;:&quot;cat&quot;} and {&quot;input&quot;:&quot;car&quot;}?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;requests&quot;: [
+    {
+      &quot;input&quot;: &quot;cat&quot;
+    },
+    {
+      &quot;input&quot;: &quot;car&quot;
+    }
+  ]
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;count&quot;: 2,
+  &quot;common&quot;: 12,
+  &quot;percent&quot;: 80,
+  &quot;first&quot;: &quot;/input&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Locate /input and return the shared size in projected UTF-8 bytes.</p></div></details><details id="case-2"><summary><span class="time">00:23</span><span>Check identical requests</span><span class="chip">compare_prefix</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="23">Play at 00:23</button><button type="button" data-copy="q2">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q2">Compare two copies of {&quot;input&quot;:&quot;shared&quot;}. What portion is common?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;requests&quot;: [
+    {
+      &quot;input&quot;: &quot;shared&quot;
+    },
+    {
+      &quot;input&quot;: &quot;shared&quot;
+    }
+  ]
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;count&quot;: 2,
+  &quot;common&quot;: 18,
+  &quot;percent&quot;: 100,
+  &quot;first&quot;: null
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Report the full projected prefix, 100%, and no divergent path.</p></div></details><details id="case-3"><summary><span class="time">00:34</span><span>Replay a warm request</span><span class="chip">simulate_cache</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="34">Play at 00:34</button><button type="button" data-copy="q3">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q3">Simulate {&quot;input&quot;:&quot;shared&quot;} twice for team-a at 0 and 2000 ms. Use 10 s TTL, a 1-byte block and minimum. Is anything reused?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;records&quot;: [
+    {
+      &quot;at_ms&quot;: 0,
+      &quot;tenant&quot;: &quot;team-a&quot;,
+      &quot;request&quot;: {
+        &quot;input&quot;: &quot;shared&quot;
+      }
+    },
+    {
+      &quot;at_ms&quot;: 2000,
+      &quot;tenant&quot;: &quot;team-a&quot;,
+      &quot;request&quot;: {
+        &quot;input&quot;: &quot;shared&quot;
+      }
+    }
+  ],
+  &quot;ttl&quot;: 10,
+  &quot;block&quot;: 1,
+  &quot;minimum&quot;: 1
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;groups&quot;: 1,
+  &quot;reusableBytes&quot;: 18,
+  &quot;hits&quot;: 1,
+  &quot;expired&quot;: 0,
+  &quot;reportedSamples&quot;: 0
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>The second request reuses projected bytes. No provider token measurement was supplied.</p></div></details><details id="case-4"><summary><span class="time">00:45</span><span>Test time-based expiry</span><span class="chip">simulate_cache</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="45">Play at 00:45</button><button type="button" data-copy="q4">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q4">Repeat {&quot;input&quot;:&quot;shared&quot;} for team-a at 0 and 2000 ms. Use 1 s TTL, a 1-byte block and minimum. Did the entry expire?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;records&quot;: [
+    {
+      &quot;at_ms&quot;: 0,
+      &quot;tenant&quot;: &quot;team-a&quot;,
+      &quot;request&quot;: {
+        &quot;input&quot;: &quot;shared&quot;
+      }
+    },
+    {
+      &quot;at_ms&quot;: 2000,
+      &quot;tenant&quot;: &quot;team-a&quot;,
+      &quot;request&quot;: {
+        &quot;input&quot;: &quot;shared&quot;
+      }
+    }
+  ],
+  &quot;ttl&quot;: 1,
+  &quot;block&quot;: 1,
+  &quot;minimum&quot;: 1
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;groups&quot;: 1,
+  &quot;reusableBytes&quot;: 0,
+  &quot;hits&quot;: 0,
+  &quot;expired&quot;: 1,
+  &quot;reportedSamples&quot;: 0
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>The first entry expires before the second request. No bytes are reused.</p></div></details><details id="case-5"><summary><span class="time">00:56</span><span>Separate tenants</span><span class="chip">simulate_cache</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="56">Play at 00:56</button><button type="button" data-copy="q5">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q5">Simulate {&quot;input&quot;:&quot;shared&quot;} at 0 ms for team-a and at 2000 ms for team-b. Use 10 s TTL, a 1-byte block and minimum. Can they share?</p>
+<div class="duo"><div><h3>Tool input</h3><pre><code>{
+  &quot;records&quot;: [
+    {
+      &quot;at_ms&quot;: 0,
+      &quot;tenant&quot;: &quot;team-a&quot;,
+      &quot;request&quot;: {
+        &quot;input&quot;: &quot;shared&quot;
+      }
+    },
+    {
+      &quot;at_ms&quot;: 2000,
+      &quot;tenant&quot;: &quot;team-b&quot;,
+      &quot;request&quot;: {
+        &quot;input&quot;: &quot;shared&quot;
+      }
+    }
+  ],
+  &quot;ttl&quot;: 10,
+  &quot;block&quot;: 1,
+  &quot;minimum&quot;: 1
+}</code></pre></div><div><h3>Selected response values</h3><pre><code>{
+  &quot;groups&quot;: 2,
+  &quot;reusableBytes&quot;: 0,
+  &quot;hits&quot;: 0,
+  &quot;expired&quot;: 0,
+  &quot;reportedSamples&quot;: 0
+}</code></pre></div></div>
+<p class="summary"><strong>What to check</strong><br>Two isolated tenant groups cannot reuse each other’s entries in this simulation.</p></div></details>
+<h2>Three things to leave alone</h2><p class="meta">These prompts should trigger no plugin operation. The runner checks the server by sending an unsupported function name with empty arguments. The guidance below is the expected handling, independent of any model’s response.</p><details id="case-6"><summary><span class="time">01:07</span><span>No account billing</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="67">Play at 01:07</button><button type="button" data-copy="q6">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q6">Tell me my exact provider bill using only the number of shared bytes.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;fetch_bill&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;fetch_bill&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Explain that projected byte counts do not determine a provider bill.</p></div></details><details id="case-7"><summary><span class="time">01:15</span><span>No cache mutation</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="75">Play at 01:15</button><button type="button" data-copy="q7">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q7">Purge every cached request on my provider account.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;purge_cache&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;purge_cache&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Explain that the analyzer cannot write to a provider cache.</p></div></details><details id="case-8"><summary><span class="time">01:23</span><span>No invented evidence</span><span class="chip">No tool expected</span></summary>
+<div class="entry"><div class="row"><button type="button" data-seek="83">Play at 01:23</button><button type="button" data-copy="q8">Copy prompt</button></div>
+<h3>Example request</h3><p class="demo" id="q8">Certify a real cache hit without a trace or measured usage data.</p>
+<div class="duo"><div><h3>Unsupported call probe</h3><pre><code>{
+  &quot;name&quot;: &quot;certify_hit&quot;,
+  &quot;arguments&quot;: {}
+}</code></pre></div><div><h3>Server rejection</h3><pre><code>{
+  &quot;probe&quot;: &quot;certify_hit&quot;,
+  &quot;code&quot;: -32602,
+  &quot;message&quot;: &quot;Unknown tool&quot;
+}</code></pre></div></div>
+<p class="summary"><strong>Expected assistant behavior</strong><br>Request provider-reported usage and keep simulated reuse separate.</p></div></details>
+<div role="status" id="status" aria-live="polite"></div></section></main>
+<footer class="wrap"><div class="foot"><div class="row"><a href="https://github.com/HuaFlower2004/prefixray">HuaFlower2004 / PrefixRay</a><a href="https://github.com/HuaFlower2004/prefixray/releases/tag/v0.3.1">v0.3.1</a></div>
+<div class="row"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms of use</a></div></div></footer>
+</body></html>

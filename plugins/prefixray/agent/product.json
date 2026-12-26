@@ -1,6 +1,6 @@
 {
   "title": "PrefixRay",
-  "short": "Diagnose prompt prefix drift and cache usage",
+  "short": "Find prompt cache breaks",
   "skill": "compare-prefix",
   "color": "#354FED",
   "en": "Compare these requests and identify the first break in the shared prefix.",
@@ -41,5 +41,7 @@
       "Save the report",
       "保存报告"
     ]
-  ]
+  ],
+  "listing": "Compare request bodies to find where a shared prefix ends. Simulate reuse across tenants, routes and time limits. Inspect projected UTF-8 byte counts alongside separately reported token usage when supplied. These local estimates can guide experiments. They cannot establish a provider cache hit, a bill or future savings.",
+  "quickstart": "Supply two request bodies for a field comparison. Use a time-ordered trace for a simulation. Measured tokens and projected byte reuse are different quantities."
 }

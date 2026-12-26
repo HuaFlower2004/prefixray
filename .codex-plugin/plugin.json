@@ -1,6 +1,6 @@
 {
   "name": "prefixray",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "See where LLM requests diverge and try prefix changes locally, in a browser or CI.",
   "author": {
     "name": "HuaFlower2004",
@@ -20,15 +20,17 @@
   "mcpServers": "./mcp.json",
   "interface": {
     "displayName": "PrefixRay",
-    "shortDescription": "Diagnose prompt prefix drift and cache usage",
-    "longDescription": "See where LLM requests diverge and try prefix changes locally, in a browser or CI.",
+    "shortDescription": "Find prompt cache breaks",
+    "longDescription": "Compare request bodies to find where a shared prefix ends. Simulate reuse across tenants, routes and time limits. Inspect projected UTF-8 byte counts alongside separately reported token usage when supplied. These local estimates can guide experiments. They cannot establish a provider cache hit, a bill or future savings.",
     "developerName": "HuaFlower2004",
     "category": "Developer Tools",
     "capabilities": [
       "Read"
     ],
     "websiteURL": "https://huaflower2004.github.io/prefixray/",
-    "privacyPolicyURL": "https://github.com/HuaFlower2004/prefixray/blob/main/PRIVACY.md",
+    "privacyPolicyURL": "https://huaflower2004.github.io/prefixray/privacy/",
+    "supportURL": "https://huaflower2004.github.io/prefixray/support/",
+    "termsOfServiceURL": "https://huaflower2004.github.io/prefixray/terms/",
     "defaultPrompt": [
       "Compare these requests and identify the first break in the shared prefix.",
       "找出这批请求里最早变化的字段，解释缓存复用情况。"

@@ -1,5 +1,5 @@
 interface:
   display_name: "PrefixRay"
-  short_description: "Diagnose prompt prefix drift and cache usage"
+  short_description: "Find prompt cache breaks"
   brand_color: "#354FED"
   default_prompt: "Use $compare-prefix to compare these requests and identify the first break in the shared prefix."
