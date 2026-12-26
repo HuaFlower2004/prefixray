@@ -6,6 +6,30 @@
 
 ![演示移动时间戳并固定工具顺序](docs/tour.gif)
 
+## 在时序模拟中回放真实请求序列
+
+点击“时序模拟”，导入[工作负载样例](examples/workload.jsonl)，调整有效期、容量、分块和最短前缀，比较五种设置。点击某行可以跳转到原有的两条请求对比界面。内置计量是虚构数据。支持最多 50,000 行。
+
+```sh
+node cli.js --trace examples/workload.jsonl --grid
+node cli.js --trace examples/workload.jsonl --ttl 300 --capacity 256 --block 64 --minimum 64 --json
+```
+
+每行可使用下列结构，单独附上调用端获得的用量计数。
+
+```json
+{"at_ms":0,"tenant":"demo","provider":"example","request":{"model":"model-a","input":"Hello"},"usage":{"input_tokens":120,"input_tokens_details":{"cached_tokens":0}}}
+```
+
+- 时间戳使用毫秒，需按非递减顺序排列。若全部省略，则默认相邻记录相隔一秒，也可用 `--spacing` 调整。`--ttl` 单位为秒。
+- 前缀索引按租户、服务商、模型和路由键分组。每次请求刷新完全相同的投影条目。所有分组共享总容量，条目到期即淘汰，容量满时优先淘汰最久未使用的条目。依赖服务端隐藏历史的请求不参与字节模拟。
+- 从未过期的条目中选择公共前缀最长的一条，同长度优先最近请求。按完整分块向下取整，再应用最小前缀要求。模拟不包含提供方的实际分词与路由。
+- 实测读取比例只用完整的 [OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) 或 [Claude](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) 计数。Claude 输入总数包括缓存读取、缓存写入和未缓存输入。缺少数据不会当成零。`--min-observed 50` 要求每一条都有计量，且读取比例达到 50%。`--min-reuse 30` 单独检查模拟字节比例。未达标返回 2。
+
+时序报告使用相对时间、行号、匿名分组、字节数、隐藏自定义键名的路径与用量统计。分享前仍要检查是否能从调用时间和规模推断业务信息。
+
+**开发者入口**　[TypeScript 用例](scripts/api-example.mts) · [版本说明](CHANGELOG.md)。在源码目录运行 `npm test` 验证核心功能。运行 `npm ci --ignore-scripts` 安装锁定的开发工具，再用 `npm run test:types` 和 `npm run test:browser` 检查类型与离线交互。后者需要 Chrome。
+
 [内置样例](examples/timestamp.jsonl)的系统消息开头带了时间戳。三次请求最长投影为 807 字节，共享前缀只有 **96 字节**。把时间戳移到同一段末尾，共享部分增长到 **737 字节**。这些数字衡量本地 JSON 投影。真实缓存命中、Token 用量和费用请查看服务商记录。
 
 ## 快速试用

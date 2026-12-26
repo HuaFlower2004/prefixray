@@ -27,6 +27,7 @@
           <span data-zh="离线运行">Offline</span>
         </span>
         <div class="spacer"></div>
+        <button id="workload" data-zh="时序模拟">Trace lab</button>
         <button id="about" class="plain" data-zh="计算方法">Method</button>
         <button id="lang" class="plain">中文</button>
         <button id="open" class="blue">
@@ -114,6 +115,54 @@
         <button id="review" data-zh="查看输入" class="plain">View input</button>
       </footer>
     </main>
+    <dialog id="lab">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="按时间回放请求">Request timeline</h2>
+      <p
+        data-zh="固定有效期与容量，按租户、服务商、模型和路由键隔离。模拟字节不能换算为真实命中率。"
+      >
+        Fixed TTL and capacity. Groups isolate tenant, provider, model and routing key. Simulated
+        bytes do not measure actual hits.
+      </p>
+      <div class="labTools">
+        <button id="labDemo" data-zh="载入示例">Load example</button>
+        <button id="labCurrent" data-zh="使用当前输入">Use current input</button>
+        <button id="labLoad" class="blue" data-zh="导入 JSONL">Import JSONL</button>
+        <button id="labExport" data-zh="导出脱敏报告">Export metrics</button>
+        <input type="file" id="labFile" hidden />
+      </div>
+      <div class="labTools knobs">
+        <label>
+          <span data-zh="有效期（秒）">TTL (seconds)</span>
+          <input id="ttl" type="number" value="300" min="1" />
+        </label>
+        <label>
+          <span data-zh="容量（条）">Capacity</span>
+          <input id="capacity" type="number" value="256" min="1" />
+        </label>
+        <label>
+          <span data-zh="分块字节">Block bytes</span>
+          <input id="block" type="number" value="64" min="1" />
+        </label>
+        <label>
+          <span data-zh="最小前缀">Minimum bytes</span>
+          <input id="minimum" type="number" value="64" min="0" />
+        </label>
+        <button id="simulate" data-zh="重新计算">Recalculate</button>
+      </div>
+      <div id="labMessage" role="status"></div>
+      <div id="labMetrics"></div>
+      <div id="traceChart"></div>
+      <div id="tracePair"></div>
+      <div class="labTools">
+        <button id="back">←</button>
+        <span id="pagination"></span>
+        <button id="forward">→</button>
+        <label class="spacer"></label>
+        <button id="sweep" data-zh="比较五种设置">Compare five scenarios</button>
+      </div>
+      <div id="scenarios"></div>
+    </dialog>
     <dialog id="editor">
       <form method="dialog"><button aria-label="Close">×</button></form>
       <h2 data-zh="比较 2–200 个请求">Compare 2–200 requests</h2>

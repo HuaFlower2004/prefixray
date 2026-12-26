@@ -2,10 +2,22 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { analyze, report, parseRequests, examples } from './src/core.js';
+import {
+  prepareTrace,
+  replayTrace,
+  scenarioGrid,
+  demoTrace,
+  traceOptions,
+} from './src/scenario.js';
 
 const usage = `PrefixRay · compare the shared prefix of local LLM request bodies
 
   prefixray --demo
+  prefixray --trace --demo --grid
+  prefixray --trace workload.jsonl --ttl 300 --capacity 256 --block 64 --minimum 64 --json
+  --spacing 1000    assumed gap (ms) for traces without at_ms
+  --min-observed 50 require measured read-token share of at least 50% and full counters
+  --min-reuse 20    require simulated shared-byte ratio of at least 20%
   prefixray first.json second.json --json
   prefixray requests.jsonl --min-bytes 512
   prefixray --text first.txt second.txt
@@ -23,6 +35,14 @@ function main() {
     allowPositionals: true,
     options: {
       demo: { type: 'boolean' },
+      trace: { type: 'boolean' },
+      grid: { type: 'boolean' },
+      ...Object.fromEntries(
+        [...Object.keys(traceOptions), 'min-observed', 'min-reuse'].map((k) => [
+          k,
+          { type: 'string' },
+        ]),
+      ),
       json: { type: 'boolean' },
       text: { type: 'boolean' },
       help: { type: 'boolean' },
@@ -41,13 +61,67 @@ function main() {
   if (files.filter((f) => f === '-').length > 1) throw Error('Use stdin only once.');
   let size = 0;
   const requests = v.demo
-    ? examples.timestamp
+    ? v.trace
+      ? demoTrace()
+      : examples.timestamp
     : files.flatMap((path) => {
         const data = readFileSync(path === '-' ? 0 : path, 'utf8');
         size += Buffer.byteLength(data);
         if (size > 8_000_000) throw Error('Inputs exceed 8 MB.');
         return v.text ? [{ input: data }] : parseRequests(data);
       });
+  if (
+    !v.trace &&
+    ['grid', 'min-reuse', 'min-observed', ...Object.keys(traceOptions)].some(
+      (k) => v[k] !== undefined,
+    )
+  )
+    throw Error('These options require --trace.');
+  if (v.trace) {
+    if (v['emit-candidate'] || v['min-bytes'] || v['min-share'])
+      throw Error('Trace mode uses --min-reuse and --min-observed.');
+    const settings = Object.fromEntries(
+      Object.entries(traceOptions).map(([k, val]) => [k, Number(v[k] ?? val)]),
+    );
+    const trace = prepareTrace(requests, settings.spacing);
+    const r = replayTrace(trace, settings),
+      s = r.simulation,
+      m = r.measured;
+    if (v.grid) r.grid = scenarioGrid(trace, settings);
+    for (const key of ['min-reuse', 'min-observed'])
+      if (v[key] !== undefined) {
+        const level = Number(v[key]);
+        if (!(level >= 0 && level <= 100)) throw Error('Invalid gate.');
+        const value = key === 'min-reuse' ? s.share : m.provided === r.count ? m.share : null;
+        if (value === null || value < level) process.exitCode = 2;
+      }
+    if (v.json) return console.log(JSON.stringify(r, null, 2));
+    console.log('Trace · ' + r.count + ' rows · ' + r.groups + ' groups · ' + r.clock + ' time');
+    console.log(
+      'Simulated: ' +
+        s.reusableBytes +
+        ' / ' +
+        s.bytes +
+        ' B · ' +
+        s.hits +
+        ' hits · ' +
+        r.excluded +
+        ' excluded',
+    );
+    console.log(
+      'Observed: ' +
+        m.readTokens +
+        ' / ' +
+        m.inputTokens +
+        ' tokens · ' +
+        m.provided +
+        '/' +
+        r.count +
+        ' rows metered',
+    );
+    if (r.grid) for (const g of r.grid) console.log(g.name, g.reusableBytes + ' B');
+    return;
+  }
   const result = analyze(requests),
     r = report(result);
   if (v['emit-candidate']) {

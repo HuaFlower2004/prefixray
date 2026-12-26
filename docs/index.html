@@ -12,6 +12,156 @@
       * {
   box-sizing: border-box;
 }
+#lab {
+  width: min(1100px, 95vw);
+  max-height: 94vh;
+}
+.labTools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 13px 0;
+}
+.knobs {
+  align-items: end;
+}
+.knobs label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--gray);
+  flex: 1;
+}
+.knobs input {
+  font: 14px var(--mono);
+  color: var(--ink);
+  border: 1px solid #cad0df;
+  padding: 9px;
+  border-radius: 8px;
+  width: 100%;
+  min-width: 88px;
+}
+#labMetrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 14px 0;
+}
+#labMetrics div {
+  background: #f0f2ff;
+  border-radius: 12px;
+  padding: 14px 19px;
+  font-size: 13px;
+  color: #454869;
+}
+#labMetrics div + div {
+  background: #e4f6f1;
+  color: #154c47;
+}
+#labMetrics b {
+  display: block;
+  font-size: 24px;
+}
+#traceChart {
+  overflow: auto;
+  max-height: 270px;
+}
+#traceChart button,
+#scenarios .alternative {
+  display: grid;
+  grid-template-columns: 50px 70px 1fr 100px 120px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font: 14px var(--mono);
+  text-align: left;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+}
+#traceChart button:hover,
+#traceChart button.selected {
+  background: #ecf0fa;
+}
+#traceChart i,
+#scenarios i {
+  background: #e0e5f1;
+  display: block;
+  height: 9px;
+  border-radius: 3px;
+}
+#traceChart u,
+#scenarios u {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 3px;
+}
+#tracePair {
+  font: 14px var(--mono);
+  background: #f5f6fa;
+  padding: 12px 15px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+#tracePair button {
+  margin: 5px 12px;
+}
+#labMessage {
+  color: #5b5577;
+  font-size: 13px;
+}
+#scenarios .alternative {
+  grid-template-columns: 180px 1fr 120px;
+}
+@media (max-width: 780px) {
+  #labMetrics {
+    gap: 6px;
+  }
+  #labMetrics div {
+    padding: 10px;
+  }
+  .knobs label {
+    flex: 1 0 36%;
+  }
+  #traceChart button {
+    grid-template-columns: 36px 1fr 82px 90px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  #traceChart button span:nth-child(2) {
+    display: none;
+  }
+  #scenarios .alternative {
+    grid-template-columns: 100px 1fr 85px;
+    font-size: 12px;
+  }
+  .labTools button {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  #labMetrics b {
+    font-size: 18px;
+  }
+}
+@media (max-width: 620px) {
+  #about {
+    display: none;
+  }
+  nav #workload,
+  nav #open,
+  nav #lang {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .brand {
+    font-size: 18px !important;
+  }
+  .brand .mark {
+    width: 22px !important;
+  }
+}
 :root {
   --paper: #f5f6f8;
   --ink: #151926;
@@ -219,7 +369,7 @@ section {
 }
 .switch button {
   background: none;
-  color: #687082;
+  color: #555d70;
   border: 0;
   padding: 8px 18px;
 }
@@ -338,7 +488,7 @@ section {
   margin: 4px 0;
 }
 .snippet > span {
-  color: #788196;
+  color: #5a657e;
   min-width: 25px;
 }
 .snippet code {
@@ -634,6 +784,7 @@ dialog .tools {
           <span data-zh="离线运行">Offline</span>
         </span>
         <div class="spacer"></div>
+        <button id="workload" data-zh="时序模拟">Trace lab</button>
         <button id="about" class="plain" data-zh="计算方法">Method</button>
         <button id="lang" class="plain">中文</button>
         <button id="open" class="blue">
@@ -721,6 +872,54 @@ dialog .tools {
         <button id="review" data-zh="查看输入" class="plain">View input</button>
       </footer>
     </main>
+    <dialog id="lab">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 data-zh="按时间回放请求">Request timeline</h2>
+      <p
+        data-zh="固定有效期与容量，按租户、服务商、模型和路由键隔离。模拟字节不能换算为真实命中率。"
+      >
+        Fixed TTL and capacity. Groups isolate tenant, provider, model and routing key. Simulated
+        bytes do not measure actual hits.
+      </p>
+      <div class="labTools">
+        <button id="labDemo" data-zh="载入示例">Load example</button>
+        <button id="labCurrent" data-zh="使用当前输入">Use current input</button>
+        <button id="labLoad" class="blue" data-zh="导入 JSONL">Import JSONL</button>
+        <button id="labExport" data-zh="导出脱敏报告">Export metrics</button>
+        <input type="file" id="labFile" hidden />
+      </div>
+      <div class="labTools knobs">
+        <label>
+          <span data-zh="有效期（秒）">TTL (seconds)</span>
+          <input id="ttl" type="number" value="300" min="1" />
+        </label>
+        <label>
+          <span data-zh="容量（条）">Capacity</span>
+          <input id="capacity" type="number" value="256" min="1" />
+        </label>
+        <label>
+          <span data-zh="分块字节">Block bytes</span>
+          <input id="block" type="number" value="64" min="1" />
+        </label>
+        <label>
+          <span data-zh="最小前缀">Minimum bytes</span>
+          <input id="minimum" type="number" value="64" min="0" />
+        </label>
+        <button id="simulate" data-zh="重新计算">Recalculate</button>
+      </div>
+      <div id="labMessage" role="status"></div>
+      <div id="labMetrics"></div>
+      <div id="traceChart"></div>
+      <div id="tracePair"></div>
+      <div class="labTools">
+        <button id="back">←</button>
+        <span id="pagination"></span>
+        <button id="forward">→</button>
+        <label class="spacer"></label>
+        <button id="sweep" data-zh="比较五种设置">Compare five scenarios</button>
+      </div>
+      <div id="scenarios"></div>
+    </dialog>
     <dialog id="editor">
       <form method="dialog"><button aria-label="Close">×</button></form>
       <h2 data-zh="比较 2–200 个请求">Compare 2–200 requests</h2>
@@ -1094,6 +1293,316 @@ const examples = {
   })),
 };
 
+
+const utf8 = new TextEncoder();
+const positiveCount = (n) => Number.isSafeInteger(n) && n >= 0;
+
+const traceOptions = { ttl: 300, capacity: 256, block: 64, minimum: 64, spacing: 1000 };
+function configuration(input = {}) {
+  const options = { ...traceOptions, ...input };
+  for (const [key, max] of [
+    ['ttl', 86400 * 30],
+    ['capacity', 50000],
+    ['block', 1048576],
+    ['minimum', 32000000],
+    ['spacing', 86400000],
+  ]) {
+    if (
+      !positiveCount(options[key]) ||
+      options[key] > max ||
+      (!options[key] && ['ttl', 'block', 'capacity'].includes(key))
+    )
+      throw Error('Invalid setting: ' + key);
+  }
+  return options;
+}
+
+// Use only provider-reported counters. A missing value is different from a measured zero.
+function observedUsage(usage) {
+  if (!usage || typeof usage !== 'object') return null;
+  let total, read, source;
+  if ('cache_read_input_tokens' in usage) {
+    const write = usage.cache_creation_input_tokens;
+    if (![usage.input_tokens, usage.cache_read_input_tokens, write].every(positiveCount))
+      return null;
+    read = usage.cache_read_input_tokens;
+    total = usage.input_tokens + read + write;
+    source = 'messages';
+  } else if (usage.input_tokens_details) {
+    total = usage.input_tokens;
+    read = usage.input_tokens_details.cached_tokens;
+    source = 'responses';
+  } else {
+    total = usage.prompt_tokens;
+    read = usage.prompt_tokens_details?.cached_tokens;
+    source = 'chat';
+  }
+  if (!positiveCount(total) || !positiveCount(read) || read > total || total > 1e9) return null;
+  return { read, total, source };
+}
+function prepareTrace(inputs, spacing = 1000) {
+  if (!Array.isArray(inputs) || !inputs.length || inputs.length > 50000)
+    throw Error('Use 1–50,000 trace records.');
+  if (!positiveCount(spacing) || spacing > 86400000) throw Error('Invalid spacing.');
+  const rows = [];
+  let last = -1,
+    bytes = 0;
+  const timed = inputs[0]?.at_ms !== undefined;
+  const groups = new Map();
+  for (const [id, record] of inputs.entries()) {
+    if (!record || typeof record !== 'object' || Array.isArray(record))
+      throw Error('Invalid trace record ' + (id + 1));
+    if ((record.at_ms !== undefined) !== timed)
+      throw Error('Provide at_ms for all records or none.');
+    const at = timed ? record.at_ms : id * spacing;
+    if (!positiveCount(at) || at < last)
+      throw Error('Times must be nonnegative, increasing or equal. Check row ' + (id + 1));
+    last = at;
+    const req = record.request ?? record;
+    const body = project(req);
+    const serialized = JSON.stringify(body);
+    const size = utf8.encode(serialized).length;
+    bytes += size;
+    if (bytes > 32000000) throw Error('Combined projections exceed 32 MB.');
+    const scope = JSON.stringify([
+      record.tenant ?? null,
+      record.provider ?? null,
+      req.model ?? null,
+      req.prompt_cache_key ?? null,
+    ]);
+    if (!groups.has(scope)) groups.set(scope, groups.size + 1);
+    rows.push({
+      id,
+      at,
+      request: req,
+      body,
+      serialized,
+      size,
+      group: groups.get(scope),
+      implicit: Object.hasOwn(req, 'previous_response_id') || Object.hasOwn(req, 'conversation'),
+      actual: observedUsage(record.usage),
+      hasUsage: record.usage != null,
+    });
+  }
+  return { rows, groups: groups.size, clock: timed ? 'recorded' : 'synthetic', spacing, bytes };
+}
+
+// A compressed radix edge spans [parent.depth, depth) in its latest string.
+// The most recent descendant is also the last to expire under LRU + fixed TTL.
+// Retain old edges for miss diagnostics, but never match an evicted record.
+class PrefixIndex {
+  constructor(options) {
+    this.opts = options;
+    this.roots = new Map();
+    this.active = new Map();
+    this.evicted = 0;
+    this.expired = 0;
+    this.nodes = 0;
+  }
+  edge(depth, row) {
+    this.nodes++;
+    return { depth, latest: row, children: new Map() };
+  }
+  observe(row) {
+    const { ttl, capacity } = this.opts;
+    while (this.active.size) {
+      const [key, first] = this.active.entries().next().value;
+      if (row.at - first.at < ttl * 1000) break;
+      this.active.delete(key);
+      first.inactive = 'expired';
+      this.expired++;
+    }
+    const word = row.serialized;
+    let root = this.roots.get(row.group);
+    if (!root) {
+      root = this.edge(0, null);
+      this.roots.set(row.group, root);
+    }
+    let cursor = root,
+      depth = 0,
+      best = null,
+      common = 0,
+      cause = 'cold';
+    const exactKey = row.group + '|' + word;
+    while (depth < word.length) {
+      const token = word.codePointAt(depth);
+      const node = cursor.children.get(token);
+      if (!node) {
+        cursor.children.set(token, this.edge(word.length, row));
+        break;
+      }
+      const prev = node.latest;
+      if (!prev.inactive) best = prev;
+      else if (!best) cause = prev.inactive;
+      const end = Math.min(word.length, node.depth);
+      while (depth < end && word.codePointAt(depth) === prev.serialized.codePointAt(depth))
+        depth += word.codePointAt(depth) > 65535 ? 2 : 1;
+      if (!prev.inactive) common = depth;
+      if (depth < node.depth) {
+        const split = this.edge(depth, row);
+        split.children.set(prev.serialized.codePointAt(depth), node);
+        if (depth < word.length)
+          split.children.set(word.codePointAt(depth), this.edge(word.length, row));
+        cursor.children.set(token, split);
+        break;
+      }
+      node.latest = row;
+      cursor = node;
+    }
+    // Updating a duplicate refreshes its position without taking a second slot.
+    this.active.delete(exactKey);
+    this.active.set(exactKey, row);
+    if (this.active.size > capacity) {
+      const [key, first] = this.active.entries().next().value;
+      this.active.delete(key);
+      first.inactive = 'capacity';
+      this.evicted++;
+    }
+    if (common && common < word.length && /[\ud800-\udbff]/.test(word[common - 1])) common--;
+    return { best, cause, bytes: best ? utf8.encode(word.slice(0, common)).length : 0 };
+  }
+}
+
+function replayTrace(trace, input = {}) {
+  const { rows, clock, groups } = trace;
+  const opts = configuration({ ...input, spacing: trace.spacing });
+  const index = new PrefixIndex(opts);
+  const outcomes = [],
+    paths = new Map(),
+    reasons = {};
+  let full = 0,
+    reuse = 0,
+    hits = 0,
+    covered = 0,
+    excluded = 0,
+    provided = 0,
+    observed = 0,
+    total = 0,
+    invalid = 0;
+  for (const original of rows) {
+    // Each simulation owns mutable eviction metadata. Never mutate the trace.
+    const row = { ...original };
+    let source = null,
+      shared = 0,
+      credited = 0,
+      reason = 'server-history',
+      path = null;
+    if (!row.implicit) {
+      const { best, cause, bytes } = index.observe(row);
+      full += row.size;
+      shared = bytes;
+      if (best) {
+        source = best.id + 1;
+        const d = difference([best.body, row.body]);
+        if (d) {
+          path = pointer(d.path, true);
+          const info = paths.get(path) ?? { path, count: 0, tailBytes: 0 };
+          info.count++;
+          info.tailBytes += row.size - shared;
+          paths.set(path, info);
+        }
+        const quantized = Math.floor(shared / opts.block) * opts.block;
+        credited = quantized >= opts.minimum ? quantized : 0;
+        reason = credited ? 'reuse' : 'below-minimum';
+        if (credited) hits++;
+        reuse += credited;
+      } else reason = cause;
+    } else excluded++;
+    if (row.actual) {
+      provided++;
+      observed += row.actual.read;
+      total += row.actual.total;
+      if (row.actual.read > 0) covered++;
+    } else if (row.hasUsage) invalid++;
+    reasons[reason] = (reasons[reason] ?? 0) + 1;
+    outcomes.push({
+      row: row.id + 1,
+      at_ms: row.at - rows[0].at,
+      group: row.group,
+      bytes: row.size,
+      source,
+      shared,
+      credited,
+      reason,
+      path,
+      actual: row.actual,
+    });
+  }
+  return {
+    format: 'prefixray/trace-v1',
+    clock,
+    settings: opts,
+    count: rows.length,
+    groups,
+    excluded,
+    simulation: {
+      eligible: rows.length - excluded,
+      bytes: full,
+      reusableBytes: reuse,
+      share: full ? (100 * reuse) / full : null,
+      hits,
+      evictions: index.evicted,
+      expired: index.expired,
+      reasons,
+      indexNodes: index.nodes,
+    },
+    measured: {
+      provided,
+      invalid,
+      withReads: covered,
+      inputTokens: total,
+      readTokens: observed,
+      share: total ? (100 * observed) / total : null,
+    },
+    changes: [...paths.values()]
+      .sort((a, b) => b.tailBytes - a.tailBytes || b.count - a.count)
+      .slice(0, 20),
+    outcomes,
+  };
+}
+function scenarioGrid(trace, options = {}) {
+  const opts = configuration(options);
+  const variants = [
+    ['current', {}],
+    ['short-ttl', { ttl: Math.max(1, Math.floor(opts.ttl / 4)) }],
+    ['long-ttl', { ttl: Math.min(2592000, opts.ttl * 4) }],
+    ['more-slots', { capacity: Math.min(50000, opts.capacity * 4) }],
+    ['exact-bytes', { minimum: 1, block: 1 }],
+  ];
+  return variants.map(([name, extra]) => {
+    const r = replayTrace(trace, { ...opts, ...extra });
+    return {
+      name,
+      settings: r.settings,
+      share: r.simulation.share,
+      reusableBytes: r.simulation.reusableBytes,
+      hits: r.simulation.hits,
+    };
+  });
+}
+function demoTrace() {
+  const rules =
+    'Summarize the patch. Preserve names and numbers. Describe one concrete test. '.repeat(5);
+  return [0, 4, 7, 12, 27, 50, 55, 68, 94, 112, 520, 532].map((seconds, i) => {
+    const label = [1, 3, 6, 9].includes(i) ? 'billing' : 'platform';
+    const drift = i === 5 || i === 10;
+    return {
+      at_ms: seconds * 1000,
+      tenant: label,
+      provider: 'example',
+      request: {
+        model: 'demo-model',
+        instructions: (drift ? 'Now ' + seconds + '\n' : '') + rules,
+        input: 'Review change ' + (i + 1),
+      },
+      usage: {
+        input_tokens: 160,
+        input_tokens_details: { cached_tokens: [2, 3, 4, 7, 8].includes(i) ? 120 : 0 },
+      },
+    };
+  });
+}
+
 const $ = (id) => document.getElementById(id);
 let input,
   result,
@@ -1400,6 +1909,206 @@ $('analyze').onclick = () => {
 };
 load(examples.timestamp);
 if (new URLSearchParams(location.search).get('lang') === 'zh') $('lang').click();
+
+let traceData,
+  runData,
+  pageStart = 0,
+  chosen = 0,
+  sampleTrace = true;
+const pageSize = 50;
+const pct = (n) => (n === null ? '—' : n.toFixed(1) + '%');
+const names = () => ({
+  reuse: tr('Reuse', '可复用'),
+  cold: tr('Cold', '首次'),
+  expired: tr('Expired', '过期'),
+  capacity: tr('Evicted', '被淘汰'),
+  'server-history': tr('No history', '历史未知'),
+  'below-minimum': tr('Too short', '过短'),
+});
+function meter(value) {
+  const track = node('i'),
+    fill = node('u');
+  fill.style.width = (value || 0) + '%';
+  track.append(fill);
+  return track;
+}
+function chooseRow(index) {
+  chosen = index;
+  const row = runData.outcomes[index],
+    pair = $('tracePair');
+  pair.replaceChildren(
+    node(
+      'span',
+      'R' + row.row + ' · ' + names()[row.reason] + ' · ' + row.credited + ' / ' + row.bytes + ' B',
+    ),
+  );
+  if (row.source) {
+    pair.append(document.createTextNode(' ← R' + row.source + (row.path ? ' · ' + row.path : '')));
+    const inspect = node('button', tr('Inspect this pair', '检查这两条'));
+    inspect.onclick = () => {
+      load([traceData.rows[row.source - 1].request, traceData.rows[index].request]);
+      $('example').value = 'custom';
+      $('lab').close();
+    };
+    pair.append(inspect);
+  }
+  if (row.actual)
+    pair.append(
+      node(
+        'div',
+        tr('Observed read tokens · ', '实际读取 Token · ') +
+          row.actual.read +
+          ' / ' +
+          row.actual.total,
+      ),
+    );
+  for (const el of $('traceChart').children)
+    el.classList.toggle('selected', Number(el.dataset.id) === index);
+}
+function drawPage() {
+  const list = $('traceChart');
+  list.replaceChildren();
+  const rows = runData.outcomes.slice(pageStart, pageStart + pageSize);
+  for (const [i, row] of rows.entries()) {
+    const b = node('button');
+    b.dataset.id = pageStart + i;
+    b.append(
+      node('span', 'R' + row.row),
+      node('span', 'G' + row.group),
+      meter((row.credited * 100) / row.bytes),
+      node('span', row.credited + ' B'),
+      node('span', names()[row.reason]),
+    );
+    b.title = '+' + row.at_ms + 'ms · ' + row.bytes + ' B';
+    b.onclick = () => chooseRow(pageStart + i);
+    list.append(b);
+  }
+  list.scrollTop = 0;
+  $('back').disabled = !pageStart;
+  $('forward').disabled = pageStart + rows.length >= runData.count;
+  $('pagination').textContent =
+    pageStart + 1 + '–' + (pageStart + rows.length) + ' / ' + runData.count;
+  chooseRow(chosen);
+}
+function simulate(records, synthetic = sampleTrace) {
+  try {
+    const data = records ? prepareTrace(records) : traceData;
+    const opts = Object.fromEntries(
+      ['ttl', 'capacity', 'block', 'minimum'].map((k) => [k, Number($(k).value)]),
+    );
+    const run = replayTrace(data, opts);
+    traceData = data;
+    runData = run;
+    sampleTrace = synthetic;
+    pageStart = 0;
+    chosen = Math.max(
+      0,
+      runData.outcomes.slice(0, pageSize).findIndex((r) => r.source),
+    );
+    const s = runData.simulation,
+      m = runData.measured;
+    $('labMessage').textContent =
+      (sampleTrace ? tr('Synthetic demo · ', '虚构数据 · ') : '') +
+      (runData.clock === 'recorded'
+        ? tr('Supplied timestamps', '使用输入时间戳')
+        : tr('Assumed spacing 1 s', '假定间隔为 1 秒')) +
+      ' · ' +
+      runData.groups +
+      tr(' groups · ', ' 组 · ') +
+      s.evictions +
+      tr(' evictions · ', ' 次淘汰 · ') +
+      s.expired +
+      tr(' expired · ', ' 项过期 · ') +
+      runData.excluded +
+      tr(' excluded', ' 条排除');
+    const sim = node('div', tr('Simulated byte reuse', '模拟字节复用率')),
+      obs = node('div', tr('Reported cached tokens', '服务商缓存读取率'));
+    sim.append(node('b', pct(s.share)), node('span', s.reusableBytes + ' / ' + s.bytes + ' B'));
+    obs.append(
+      node('b', pct(m.share)),
+      node(
+        'span',
+        m.readTokens +
+          ' / ' +
+          m.inputTokens +
+          ' · ' +
+          m.provided +
+          '/' +
+          runData.count +
+          tr(' metered', ' 条有计量'),
+      ),
+    );
+    $('labMetrics').replaceChildren(sim, obs);
+    $('scenarios').replaceChildren();
+    $('labExport').disabled = $('sweep').disabled = false;
+    drawPage();
+  } catch (e) {
+    labError(e);
+  }
+}
+function labError(e) {
+  $('labMessage').textContent = inputError(e);
+  $('labExport').disabled = $('sweep').disabled = true;
+  for (const k of ['labMetrics', 'traceChart', 'tracePair', 'scenarios', 'pagination'])
+    $(k).replaceChildren();
+  $('forward').disabled = $('back').disabled = true;
+}
+$('workload').onclick = () => {
+  $('lab').showModal();
+  if (!traceData) simulate(demoTrace(), true);
+  else simulate();
+};
+$('labDemo').onclick = () => simulate(demoTrace(), true);
+$('labCurrent').onclick = () => simulate(preview ? result.candidate.requests : input, false);
+$('simulate').onclick = () => simulate();
+$('labLoad').onclick = () => $('labFile').click();
+$('labFile').onchange = async (event) => {
+  const f = event.target.files[0];
+  event.target.value = '';
+  if (!f) return;
+  try {
+    if (f.size > 8000000) throw Error('8 MB maximum.');
+    simulate(parseRequests(await f.text()), false);
+  } catch (e) {
+    labError(e);
+  }
+};
+$('labExport').onclick = () => download('trace-metrics.json', runData);
+$('back').onclick = () => {
+  pageStart -= pageSize;
+  chosen = pageStart;
+  drawPage();
+};
+$('forward').onclick = () => {
+  pageStart += pageSize;
+  chosen = pageStart;
+  drawPage();
+};
+$('sweep').onclick = () => {
+  const grid = scenarioGrid(traceData, runData.settings);
+  const entries = grid.map((item, i) => {
+    const row = node('div');
+    row.className = 'alternative';
+    row.append(
+      node(
+        'span',
+        [
+          tr('Selected', '当前'),
+          tr('TTL ÷ 4', '有效期 ÷ 4'),
+          tr('TTL × 4', '有效期 × 4'),
+          tr('Slots × 4', '容量 × 4'),
+          tr('Byte precision', '按字节'),
+        ][i],
+      ),
+      meter(item.share),
+      node('span', pct(item.share)),
+    );
+    return row;
+  });
+  runData.grid = grid;
+  $('scenarios').replaceChildren(...entries);
+  $('scenarios').scrollIntoView({ block: 'nearest' });
+};
 
     </script>
   </body>

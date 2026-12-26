@@ -1,6 +1,156 @@
 * {
   box-sizing: border-box;
 }
+#lab {
+  width: min(1100px, 95vw);
+  max-height: 94vh;
+}
+.labTools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 13px 0;
+}
+.knobs {
+  align-items: end;
+}
+.knobs label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--gray);
+  flex: 1;
+}
+.knobs input {
+  font: 14px var(--mono);
+  color: var(--ink);
+  border: 1px solid #cad0df;
+  padding: 9px;
+  border-radius: 8px;
+  width: 100%;
+  min-width: 88px;
+}
+#labMetrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 14px 0;
+}
+#labMetrics div {
+  background: #f0f2ff;
+  border-radius: 12px;
+  padding: 14px 19px;
+  font-size: 13px;
+  color: #454869;
+}
+#labMetrics div + div {
+  background: #e4f6f1;
+  color: #154c47;
+}
+#labMetrics b {
+  display: block;
+  font-size: 24px;
+}
+#traceChart {
+  overflow: auto;
+  max-height: 270px;
+}
+#traceChart button,
+#scenarios .alternative {
+  display: grid;
+  grid-template-columns: 50px 70px 1fr 100px 120px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font: 14px var(--mono);
+  text-align: left;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+}
+#traceChart button:hover,
+#traceChart button.selected {
+  background: #ecf0fa;
+}
+#traceChart i,
+#scenarios i {
+  background: #e0e5f1;
+  display: block;
+  height: 9px;
+  border-radius: 3px;
+}
+#traceChart u,
+#scenarios u {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 3px;
+}
+#tracePair {
+  font: 14px var(--mono);
+  background: #f5f6fa;
+  padding: 12px 15px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+#tracePair button {
+  margin: 5px 12px;
+}
+#labMessage {
+  color: #5b5577;
+  font-size: 13px;
+}
+#scenarios .alternative {
+  grid-template-columns: 180px 1fr 120px;
+}
+@media (max-width: 780px) {
+  #labMetrics {
+    gap: 6px;
+  }
+  #labMetrics div {
+    padding: 10px;
+  }
+  .knobs label {
+    flex: 1 0 36%;
+  }
+  #traceChart button {
+    grid-template-columns: 36px 1fr 82px 90px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  #traceChart button span:nth-child(2) {
+    display: none;
+  }
+  #scenarios .alternative {
+    grid-template-columns: 100px 1fr 85px;
+    font-size: 12px;
+  }
+  .labTools button {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  #labMetrics b {
+    font-size: 18px;
+  }
+}
+@media (max-width: 620px) {
+  #about {
+    display: none;
+  }
+  nav #workload,
+  nav #open,
+  nav #lang {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .brand {
+    font-size: 18px !important;
+  }
+  .brand .mark {
+    width: 22px !important;
+  }
+}
 :root {
   --paper: #f5f6f8;
   --ink: #151926;
@@ -208,7 +358,7 @@ section {
 }
 .switch button {
   background: none;
-  color: #687082;
+  color: #555d70;
   border: 0;
   padding: 8px 18px;
 }
@@ -327,7 +477,7 @@ section {
   margin: 4px 0;
 }
 .snippet > span {
-  color: #788196;
+  color: #5a657e;
   min-width: 25px;
 }
 .snippet code {

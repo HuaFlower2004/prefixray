@@ -78,7 +78,7 @@ export function commonLength(strings) {
 }
 
 // Follow serialization order, including array lengths and object insertion order.
-function difference(values, path = []) {
+export function difference(values, path = []) {
   if (same(values)) return null;
   if (values.every(Array.isArray)) {
     const limit = Math.max(...values.map((v) => v.length));

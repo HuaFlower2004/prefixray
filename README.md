@@ -6,6 +6,30 @@
 
 ![A timestamp moves below stable instructions, then a changing tool order is normalized](docs/tour.gif)
 
+## Replay a workload in Trace lab
+
+Use **Trace lab** for up to 50,000 rows. Import the [example workload](examples/workload.jsonl), adjust TTL, capacity, block size and minimum prefix, then compare five scenarios. Select a row to inspect the closest earlier request in the regular inspector. The demo contains synthetic usage counters.
+
+```sh
+node cli.js --trace examples/workload.jsonl --grid
+node cli.js --trace examples/workload.jsonl --ttl 300 --capacity 256 --block 64 --minimum 64 --json
+```
+
+One optional envelope per line lets you compare provider counters separately from the simulation.
+
+```json
+{"at_ms":0,"tenant":"demo","provider":"example","request":{"model":"model-a","input":"Hello"},"usage":{"input_tokens":120,"input_tokens_details":{"cached_tokens":0}}}
+```
+
+- Use increasing or equal timestamps in milliseconds. Omit all timestamps to assume one second per row or set `--spacing`. `--ttl` is in seconds.
+- The compressed prefix index separates tenant, provider, model and routing key. Each eligible request refreshes its exact projected entry. Capacity counts distinct entries across groups. Entries expire at the TTL boundary. The least recently used entry is removed at capacity. Implicit server-side conversations are excluded from byte simulation.
+- Take the longest shared prefix with a live prior entry, breaking ties in favor of the latest. Round bytes down to a full block and apply the minimum. This local model cannot reproduce a provider's tokenizer or routing.
+- The measured ratio uses only complete token counters from [OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) or [Claude](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). For Claude, total input includes reads, cache creation and uncached input. Missing counters are distinct from zero. `--min-observed 50` requires coverage for every row. `--min-reuse 30` gates simulated bytes. Failed gates return 2.
+
+Trace reports use relative timestamps, row numbers, anonymous group numbers, byte counts, masked paths and usage totals. Treat even timing and token metadata as potentially sensitive.
+
+**For integrators** — [Typed API example](scripts/api-example.mts) · [Release notes](CHANGELOG.md). Core tests use `npm test`. In a source checkout, run `npm ci --ignore-scripts` to install pinned development tools. Run `npm run test:types` and `npm run test:browser` to check the public types and offline UI. Browser tests require Chrome.
+
 A timestamp near the beginning of the [sample system message](examples/timestamp.jsonl) leaves **96 of 807 bytes** in common. Moving that line within the same message increases the shared prefix to **737 bytes**. These are reproducible measurements of a local JSON representation. Actual cache hits, tokens and costs require provider telemetry.
 
 ## Try the example

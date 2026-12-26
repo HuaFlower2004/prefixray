@@ -18,4 +18,6 @@ git diff --check
 - Use synthetic examples. Avoid personal paths, repository secrets and raw production data in issues, tests and screenshots.
 - For style-only changes, follow `.prettierrc.json`. Explain any new runtime dependency before introducing it.
 
+For pull requests, install the pinned development tools with `npm ci --ignore-scripts`. Run `npm run test:types`, then `npm run test:browser` with Chrome installed. The browser checks use local fixtures and include automated axe scans. They do not replace a manual keyboard or assistive technology review.
+
 Contributions are distributed under the [MIT license](LICENSE).

@@ -1,6 +1,6 @@
 {
   "name": "prefixray",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "See where LLM requests diverge and try prefix changes locally, in a browser or CI.",
   "license": "MIT",
   "repository": {
@@ -23,20 +23,34 @@
   "bin": {
     "prefixray": "./cli.js"
   },
-  "exports": "./src/core.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
   "files": [
     "cli.js",
     "src",
     "docs",
     "examples",
     "scripts",
+    "CHANGELOG.md",
     "test",
     "CONTRIBUTING.md",
     "README.zh-CN.md"
   ],
   "scripts": {
+    "test:types": "tsc --strict --noEmit --target es2022 --module NodeNext scripts/api-example.mts",
+    "test:browser": "node scripts/check-ui.cjs",
     "build": "node scripts/build.js",
     "test": "node --test",
     "demo": "node cli.js --demo"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright-core": "1.66.1",
+    "typescript": "5.9.3"
   }
 }
