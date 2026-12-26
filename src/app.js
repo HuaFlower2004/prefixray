@@ -179,6 +179,39 @@ function draw() {
   chart(stats);
   differenceCard(stats, requests);
   suggestion();
+  const original = result.common / Math.max(...result.sizes);
+  const proposed = result.candidate
+    ? result.candidate.stats.common / Math.max(...result.candidate.stats.sizes)
+    : original;
+  const bars = $('gainBars');
+  bars.hidden = !result.candidate;
+  bars.replaceChildren(
+    ...[original, proposed].map((fraction) => {
+      const track = node('i'),
+        fill = node('u');
+      fill.style.width = 100 * fraction + '%';
+      track.append(fill);
+      return track;
+    }),
+  );
+  if (stats.changed) {
+    const pathText = $('path').textContent;
+    const copy = node('button', tr('Copy path', '复制路径'));
+    copy.className = 'copyPath';
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(pathText);
+        copy.textContent = tr('Copied', '已复制');
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents($('path').firstChild);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        copy.textContent = tr('Selected', '已选中');
+      }
+    };
+    $('path').append(copy);
+  }
   const warning = {
     model: tr(
       'Models differ. Compare requests to the same model.',

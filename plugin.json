@@ -1,0 +1,46 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "prefixray",
+  "version": "0.3.0",
+  "description": "See where LLM requests diverge and try prefix changes locally, in a browser or CI.",
+  "author": {
+    "name": "HuaFlower2004",
+    "url": "https://github.com/HuaFlower2004"
+  },
+  "homepage": "https://huaflower2004.github.io/prefixray/",
+  "repository": "https://github.com/HuaFlower2004/prefixray",
+  "license": "MIT",
+  "keywords": [
+    "llm",
+    "prompt-caching",
+    "openai",
+    "anthropic",
+    "prompt-engineering"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "PrefixRay",
+        "shortDescription": "Diagnose prompt prefix drift and cache usage",
+        "longDescription": "See where LLM requests diverge and try prefix changes locally, in a browser or CI.",
+        "developerName": "HuaFlower2004",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://huaflower2004.github.io/prefixray/",
+        "privacyPolicyURL": "https://github.com/HuaFlower2004/prefixray/blob/main/PRIVACY.md",
+        "defaultPrompt": [
+          "Compare these requests and identify the first break in the shared prefix.",
+          "找出这批请求里最早变化的字段，解释缓存复用情况。"
+        ],
+        "brandColor": "#354FED",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "screenshots": [
+          "./docs/inspector.png"
+        ]
+      }
+    }
+  }
+}

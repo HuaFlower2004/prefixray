@@ -1,0 +1,17 @@
+{
+  "name": "odk-prefixray",
+  "owner": {
+    "name": "HuaFlower2004"
+  },
+  "metadata": {
+    "description": "See where LLM requests diverge and try prefix changes locally, in a browser or CI."
+  },
+  "plugins": [
+    {
+      "name": "prefixray",
+      "source": "./plugins/prefixray",
+      "description": "See where LLM requests diverge and try prefix changes locally, in a browser or CI.",
+      "category": "development"
+    }
+  ]
+}

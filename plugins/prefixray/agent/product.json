@@ -1,0 +1,45 @@
+{
+  "title": "PrefixRay",
+  "short": "Diagnose prompt prefix drift and cache usage",
+  "skill": "compare-prefix",
+  "color": "#354FED",
+  "en": "Compare these requests and identify the first break in the shared prefix.",
+  "zh": "找出这批请求里最早变化的字段，解释缓存复用情况。",
+  "shot": "inspector.png",
+  "runtime": [
+    "core.js",
+    "scenario.js"
+  ],
+  "actions": [
+    [
+      "open",
+      "Compare request bodies",
+      "比较请求"
+    ],
+    [
+      "workload",
+      "Replay a workload",
+      "时序模拟"
+    ],
+    [
+      "hide",
+      "Toggle input visibility",
+      "显示或隐藏内容"
+    ],
+    [
+      "try",
+      "Toggle rearrangement",
+      "切换模拟调整"
+    ],
+    [
+      "review",
+      "Inspect request JSON",
+      "查看输入"
+    ],
+    [
+      "report",
+      "Save the report",
+      "保存报告"
+    ]
+  ]
+}

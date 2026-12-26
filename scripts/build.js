@@ -1,3 +1,4 @@
+import { decorate } from '../src/decorate.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { examples } from '../src/core.js';
@@ -17,7 +18,7 @@ const code = ['core', 'scenario', 'app', 'timeline']
 const html = read('src/page.html')
   .replace('/* css */', () => read('src/style.css'))
   .replace('/* js */', () => code.replace(/<\/script/gi, '<\\/script'));
-writeFileSync('docs/index.html', html);
+writeFileSync('docs/index.html', decorate(html));
 mkdirSync('examples', { recursive: true });
 writeFileSync(
   'examples/workload.jsonl',

@@ -1,0 +1,20 @@
+{
+  "name": "odk-prefixray",
+  "interface": {
+    "displayName": "PrefixRay · OpenDevKit"
+  },
+  "plugins": [
+    {
+      "name": "prefixray",
+      "source": {
+        "source": "local",
+        "path": "./plugins/prefixray"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

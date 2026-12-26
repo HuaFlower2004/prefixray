@@ -1,5 +1,15 @@
 # PrefixRay release notes
 
+## 0.3.0
+
+Install the plugin from this repository in Codex or Claude Code. The package includes a dedicated skill, 2 read-only local MCP tools and a CLI fallback. [Installation guide](PLUGIN.md)
+
+Copy the first changing path and compare original and proposed prefix lengths visually. Switch color schemes, search commands with Ctrl+K or ⌘K, and copy the installation steps from the interface.
+
+### 中文更新
+
+新增双客户端独立插件市场、只读 MCP 工具、安装面板、深浅主题和快捷操作。新增首个变化路径复制与调整前后的可复用长度对比。
+
 ## 0.2.0
 
 Replay up to 50,000 request records across isolated routes. Compare five capacity and expiry scenarios and inspect the closest earlier request behind each result.

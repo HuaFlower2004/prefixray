@@ -4,7 +4,40 @@
 
 **[Live demo](https://huaflower2004.github.io/prefixray/)** · [Download](https://github.com/HuaFlower2004/prefixray/releases/latest) · [简体中文](README.zh-CN.md) · [Example JSONL](examples/timestamp.jsonl) · [Inspector screenshot](docs/inspector.png)
 
+**[Install for Codex](https://huaflower2004.github.io/prefixray/?lang=en&install=codex)** · **[Install for Claude Code](https://huaflower2004.github.io/prefixray/?lang=en&install=claude)** · [Plugin ZIP](https://github.com/HuaFlower2004/prefixray/releases/download/v0.3.0/prefixray-plugin-0.3.0.zip) · [Privacy](PRIVACY.md)
+
 ![A timestamp moves below stable instructions, then a changing tool order is normalized](docs/tour.gif)
+
+### Use with a coding assistant
+
+This repository is an independent marketplace for one plugin. Use a plugin-enabled client with Git and Node.js 20+ on PATH. Review the source, then run only the two commands for your client. The host may start the bundled read-only MCP process. No extra npm install is needed.
+
+#### Codex CLI
+
+```sh
+codex plugin marketplace add https://github.com/HuaFlower2004/prefixray.git
+codex plugin add prefixray@odk-prefixray
+```
+
+#### Claude Code
+
+```sh
+claude plugin marketplace add https://github.com/HuaFlower2004/prefixray.git
+claude plugin install prefixray@odk-prefixray
+```
+
+Start a new chat and try the matching command.
+
+```text
+Codex   $prefixray:compare-prefix Compare these requests and identify the first break in the shared prefix.
+Claude  /prefixray:compare-prefix Compare these requests and identify the first break in the shared prefix.
+```
+
+Compare two or more request bodies, or simulate prefix reuse across an ordered trace. Actual usage counters stay separate from projected bytes. Available tools include `compare_prefix` · `simulate_cache`.
+
+[Setup, offline install and removal](PLUGIN.md) · [Release notes](CHANGELOG.md)
+
+Press `Ctrl+K` or `⌘K` for quick actions. Copy the first changing path and compare original and proposed prefix lengths visually. Light and dark themes are available. The host may send tool arguments and replies to its service. Remove sensitive data first.
 
 ## Replay a workload in Trace lab
 

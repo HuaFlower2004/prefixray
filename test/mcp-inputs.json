@@ -1,0 +1,32 @@
+[
+  [
+    "compare_prefix",
+    {
+      "requests": [
+        {
+          "input": "a"
+        },
+        {
+          "input": "b"
+        }
+      ]
+    },
+    "first",
+    "/input"
+  ],
+  [
+    "simulate_cache",
+    {
+      "records": [
+        {
+          "input": "hi"
+        },
+        {
+          "input": "hi"
+        }
+      ]
+    },
+    "count",
+    2
+  ]
+]
